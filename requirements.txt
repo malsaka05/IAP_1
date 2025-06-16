@@ -1,4 +1,51 @@
-pytest==7.4.3
-black==23.11.0
-flake8==6.1.0
-python-dotenv==1.0.0 
+# Core dependencies for local deployment
+torch>=2.0.0
+transformers>=4.30.0
+sentence-transformers>=2.2.0
+
+# Document processing
+pypdf2>=3.0.0
+python-docx>=0.8.11
+openpyxl>=3.1.0
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Knowledge Graph
+networkx>=3.1
+py2neo>=2021.2.3
+rdflib>=6.3.0
+
+# Vector Database - Use compatible version
+chromadb==0.4.22
+faiss-cpu>=1.7.4
+
+# Text processing
+spacy>=3.6.0
+nltk>=3.8.1
+textblob>=0.17.1
+
+# Portuguese language support
+# Note: Install separately: python -m spacy download pt_core_news_lg
+
+# Data validation and cleaning
+pydantic>=2.0.0
+python-multipart>=0.0.6
+
+# Configuration and logging
+pyyaml>=6.0
+python-dotenv>=1.0.0
+loguru>=0.7.0
+
+# Security and encryption
+cryptography>=41.0.0
+bcrypt>=4.0.1
+
+# Utilities
+tqdm>=4.65.0
+click>=8.1.0
+rich>=13.0.0
+
+# Additional dependencies for better compatibility
+typing-extensions>=4.0.0
+packaging>=20.9
+setuptools>=65.0.0 

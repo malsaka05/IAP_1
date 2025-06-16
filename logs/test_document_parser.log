@@ -1,0 +1,173 @@
+2025-06-16 13:49:13.350 | INFO     | __main__:test_document_parser:172 - Created 5 test files in data\raw\test
+2025-06-16 13:49:13.354 | INFO     | src.utils.config:load_config:31 - Configuration loaded from config\config.yaml
+2025-06-16 13:49:13.355 | INFO     | __main__:test_document_parser:180 - Testing parser on data\raw\test\test_consulta.txt
+2025-06-16 13:49:13.358 | INFO     | src.ingestion.document_parser:_parse_txt:138 - TXT parsed successfully: data\raw\test\test_consulta.txt
+2025-06-16 13:49:13.359 | INFO     | __main__:test_document_parser:182 - Successfully parsed data\raw\test\test_consulta.txt
+2025-06-16 13:49:13.359 | INFO     | __main__:test_document_parser:183 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 13:49:13.360 | INFO     | __main__:test_document_parser:184 - Content length: 640 characters
+2025-06-16 13:49:13.360 | INFO     | __main__:test_document_parser:185 - Document ID: 8e9e793b-4295-403b-a035-ab4269fd700c
+2025-06-16 13:49:13.360 | INFO     | __main__:test_document_parser:188 - Document validation: Passed
+2025-06-16 13:49:13.360 | INFO     | __main__:test_document_parser:191 - Content sample: CONSULTA PSIQUIÁTRICA Data: 15 03 2024 Psiquiatra: Dr. João Silva Paciente: Maria Oliveira Queixa Principal: A paciente relata ansiedade e insônia há aproximadamente 3 meses. História da Doença: A pac...
+2025-06-16 13:49:13.361 | INFO     | __main__:test_document_parser:192 - --------------------------------------------------------------------------------
+2025-06-16 13:49:13.361 | INFO     | __main__:test_document_parser:180 - Testing parser on data\raw\test\test_processo.docx
+2025-06-16 13:49:13.372 | INFO     | src.ingestion.document_parser:_parse_docx:119 - DOCX parsed successfully: data\raw\test\test_processo.docx
+2025-06-16 13:49:13.373 | INFO     | __main__:test_document_parser:182 - Successfully parsed data\raw\test\test_processo.docx
+2025-06-16 13:49:13.374 | INFO     | __main__:test_document_parser:183 - Document type: DocumentType.LEGAL_RECORD
+2025-06-16 13:49:13.374 | INFO     | __main__:test_document_parser:184 - Content length: 777 characters
+2025-06-16 13:49:13.374 | INFO     | __main__:test_document_parser:185 - Document ID: 49ba6154-bb91-458a-ac95-6d3071b16bac
+2025-06-16 13:49:13.374 | INFO     | __main__:test_document_parser:188 - Document validation: Passed
+2025-06-16 13:49:13.375 | INFO     | __main__:test_document_parser:191 - Content sample: PROCESSO No 12345-67.2024.8.26.0100 TRIBUNAL DE JUSTIÇA DO ESTADO DE SÃO PAULO Vara Criminal Juiz: Dr. Carlos Mendes SENTENÇA Processo: 12345-67.2024.8.26.0100 Réu: José Santos Vítima: Ana Pereira FUN...
+2025-06-16 13:49:13.375 | INFO     | __main__:test_document_parser:192 - --------------------------------------------------------------------------------
+2025-06-16 13:49:13.375 | INFO     | __main__:test_document_parser:180 - Testing parser on data\raw\test\test_transcricao.json
+2025-06-16 13:49:13.379 | INFO     | src.ingestion.document_parser:_parse_json:182 - JSON parsed successfully: data\raw\test\test_transcricao.json
+2025-06-16 13:49:13.379 | INFO     | __main__:test_document_parser:182 - Successfully parsed data\raw\test\test_transcricao.json
+2025-06-16 13:49:13.379 | INFO     | __main__:test_document_parser:183 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 13:49:13.380 | INFO     | __main__:test_document_parser:184 - Content length: 866 characters
+2025-06-16 13:49:13.380 | INFO     | __main__:test_document_parser:185 - Document ID: 31d6899e-087d-49dc-819e-3e394eaa80cd
+2025-06-16 13:49:13.380 | INFO     | __main__:test_document_parser:188 - Document validation: Passed
+2025-06-16 13:49:13.380 | INFO     | __main__:test_document_parser:191 - Content sample: consulta_id :  C-2024-001 ,  data :  2024-03-15 ,  psiquiatra :  Dra. Ana Costa ,  paciente :  Roberto Almeida ,  transcricao :  Dra. Ana: Como você está se sentindo hoje? n nRoberto: Estou muito ansi...
+2025-06-16 13:49:13.381 | INFO     | __main__:test_document_parser:192 - --------------------------------------------------------------------------------
+2025-06-16 13:49:13.381 | INFO     | __main__:test_document_parser:180 - Testing parser on data\raw\test\test_prontuario.xlsx
+2025-06-16 13:49:13.605 | INFO     | src.ingestion.document_parser:_parse_xlsx:205 - XLSX parsed successfully: data\raw\test\test_prontuario.xlsx
+2025-06-16 13:49:13.606 | INFO     | __main__:test_document_parser:182 - Successfully parsed data\raw\test\test_prontuario.xlsx
+2025-06-16 13:49:13.607 | INFO     | __main__:test_document_parser:183 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 13:49:13.607 | INFO     | __main__:test_document_parser:184 - Content length: 320 characters
+2025-06-16 13:49:13.607 | INFO     | __main__:test_document_parser:185 - Document ID: 1e3ecbce-13ff-4f24-a05a-871ff3cc03ec
+2025-06-16 13:49:13.607 | INFO     | __main__:test_document_parser:188 - Document validation: Passed
+2025-06-16 13:49:13.607 | INFO     | __main__:test_document_parser:191 - Content sample: Sheet: Sheet1 Data Tipo Queixa Diagnóstico Medicação Observações 2024-03-15 Consulta Ansiedade e insônia F41.1 Sertralina 50mg Paciente relata melhora 2024-02-15 Retorno Melhora da ansiedade F41.1 Ser...
+2025-06-16 13:49:13.608 | INFO     | __main__:test_document_parser:192 - --------------------------------------------------------------------------------
+2025-06-16 13:49:13.608 | INFO     | __main__:test_document_parser:180 - Testing parser on data\raw\test\test_sentenca.pdf
+2025-06-16 13:49:13.609 | ERROR    | src.ingestion.document_parser:_parse_pdf:99 - Error parsing PDF data\raw\test\test_sentenca.pdf: EOF marker not found
+2025-06-16 13:49:13.610 | ERROR    | __main__:test_document_parser:194 - Error parsing data\raw\test\test_sentenca.pdf: EOF marker not found
+2025-06-16 13:49:13.610 | INFO     | __main__:test_document_parser:197 - Testing batch parsing...
+2025-06-16 13:49:13.610 | INFO     | src.ingestion.document_parser:_parse_txt:138 - TXT parsed successfully: data\raw\test\test_consulta.txt
+2025-06-16 13:49:13.616 | INFO     | src.ingestion.document_parser:_parse_docx:119 - DOCX parsed successfully: data\raw\test\test_processo.docx
+2025-06-16 13:49:13.616 | INFO     | src.ingestion.document_parser:_parse_json:182 - JSON parsed successfully: data\raw\test\test_transcricao.json
+2025-06-16 13:49:13.625 | INFO     | src.ingestion.document_parser:_parse_xlsx:205 - XLSX parsed successfully: data\raw\test\test_prontuario.xlsx
+2025-06-16 13:49:13.626 | ERROR    | src.ingestion.document_parser:_parse_pdf:99 - Error parsing PDF data\raw\test\test_sentenca.pdf: EOF marker not found
+2025-06-16 13:49:13.626 | ERROR    | src.ingestion.document_parser:parse_documents_batch:458 - Error processing data\raw\test\test_sentenca.pdf: EOF marker not found
+2025-06-16 13:49:13.626 | ERROR    | __main__:test_document_parser:207 - Error during batch parsing: 1 validation error for ProcessingResult
+processing_time
+  Field required [type=missing, input_value={'document_id': '144d083b...'EOF marker not found']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+2025-06-16 13:49:13.627 | INFO     | __main__:test_document_parser:209 - Document parser test completed.
+2025-06-16 14:01:13.447 | INFO     | __main__:test_document_parser:144 - Created 5 test files in data\raw\test
+2025-06-16 14:01:13.451 | INFO     | src.utils.config:load_config:31 - Configuration loaded from config\config.yaml
+2025-06-16 14:01:13.451 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_consulta.txt
+2025-06-16 14:01:13.452 | INFO     | src.ingestion.document_parser:_parse_txt:138 - TXT parsed successfully: data\raw\test\test_consulta.txt
+2025-06-16 14:01:13.452 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_consulta.txt
+2025-06-16 14:01:13.453 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 14:01:13.453 | INFO     | __main__:test_document_parser:156 - Content length: 640 characters
+2025-06-16 14:01:13.454 | INFO     | __main__:test_document_parser:157 - Document ID: e78b8907-ae30-4f02-a164-640db2fe8610
+2025-06-16 14:01:13.454 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:01:13.454 | INFO     | __main__:test_document_parser:163 - Content sample: CONSULTA PSIQUIÁTRICA Data: 15 03 2024 Psiquiatra: Dr. João Silva Paciente: Maria Oliveira Queixa Principal: A paciente relata ansiedade e insônia há aproximadamente 3 meses. História da Doença: A pac...
+2025-06-16 14:01:13.455 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:01:13.455 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_processo.docx
+2025-06-16 14:01:13.467 | INFO     | src.ingestion.document_parser:_parse_docx:119 - DOCX parsed successfully: data\raw\test\test_processo.docx
+2025-06-16 14:01:13.467 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_processo.docx
+2025-06-16 14:01:13.468 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.LEGAL_RECORD
+2025-06-16 14:01:13.468 | INFO     | __main__:test_document_parser:156 - Content length: 777 characters
+2025-06-16 14:01:13.468 | INFO     | __main__:test_document_parser:157 - Document ID: 2c0617dd-0e6d-4ef6-b9b7-a4967089bde7
+2025-06-16 14:01:13.469 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:01:13.469 | INFO     | __main__:test_document_parser:163 - Content sample: PROCESSO No 12345-67.2024.8.26.0100 TRIBUNAL DE JUSTIÇA DO ESTADO DE SÃO PAULO Vara Criminal Juiz: Dr. Carlos Mendes SENTENÇA Processo: 12345-67.2024.8.26.0100 Réu: José Santos Vítima: Ana Pereira FUN...
+2025-06-16 14:01:13.469 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:01:13.469 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_transcricao.json
+2025-06-16 14:01:13.470 | INFO     | src.ingestion.document_parser:_parse_json:182 - JSON parsed successfully: data\raw\test\test_transcricao.json
+2025-06-16 14:01:13.471 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_transcricao.json
+2025-06-16 14:01:13.471 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 14:01:13.471 | INFO     | __main__:test_document_parser:156 - Content length: 866 characters
+2025-06-16 14:01:13.472 | INFO     | __main__:test_document_parser:157 - Document ID: 1dc64728-4301-4b42-870b-6a7b195ae99a
+2025-06-16 14:01:13.472 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:01:13.472 | INFO     | __main__:test_document_parser:163 - Content sample: consulta_id :  C-2024-001 ,  data :  2024-03-15 ,  psiquiatra :  Dra. Ana Costa ,  paciente :  Roberto Almeida ,  transcricao :  Dra. Ana: Como você está se sentindo hoje? n nRoberto: Estou muito ansi...
+2025-06-16 14:01:13.472 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:01:13.473 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_prontuario.xlsx
+2025-06-16 14:01:13.604 | INFO     | src.ingestion.document_parser:_parse_xlsx:205 - XLSX parsed successfully: data\raw\test\test_prontuario.xlsx
+2025-06-16 14:01:13.604 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_prontuario.xlsx
+2025-06-16 14:01:13.605 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 14:01:13.605 | INFO     | __main__:test_document_parser:156 - Content length: 320 characters
+2025-06-16 14:01:13.605 | INFO     | __main__:test_document_parser:157 - Document ID: 9ee4e129-37cc-4051-ba0a-d35c1d0e3b89
+2025-06-16 14:01:13.605 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:01:13.606 | INFO     | __main__:test_document_parser:163 - Content sample: Sheet: Sheet1 Data Tipo Queixa Diagnóstico Medicação Observações 2024-03-15 Consulta Ansiedade e insônia F41.1 Sertralina 50mg Paciente relata melhora 2024-02-15 Retorno Melhora da ansiedade F41.1 Ser...
+2025-06-16 14:01:13.606 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:01:13.606 | INFO     | __main__:test_document_parser:152 - Testing parser on C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:01:13.637 | INFO     | src.ingestion.document_parser:_parse_pdf:95 - PDF parsed successfully: C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:01:13.638 | INFO     | __main__:test_document_parser:154 - Successfully parsed C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:01:13.638 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.MEDICAL_RECORD
+2025-06-16 14:01:13.638 | INFO     | __main__:test_document_parser:156 - Content length: 962 characters
+2025-06-16 14:01:13.638 | INFO     | __main__:test_document_parser:157 - Document ID: a6726e73-3ba7-4f27-9c07-dcdd9ce22d11
+2025-06-16 14:01:13.639 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:01:13.639 | INFO     | __main__:test_document_parser:163 - Content sample: Nome: _________________________________________ Idade: ____________ Local: ____________________________________________________________ Data: _____ ____ ____ Formulário HCR -20  Cessação de Periculosi...
+2025-06-16 14:01:13.639 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:01:13.639 | INFO     | __main__:test_document_parser:169 - Testing batch parsing...
+2025-06-16 14:01:13.640 | INFO     | src.ingestion.document_parser:_parse_txt:138 - TXT parsed successfully: data\raw\test\test_consulta.txt
+2025-06-16 14:01:13.646 | INFO     | src.ingestion.document_parser:_parse_docx:119 - DOCX parsed successfully: data\raw\test\test_processo.docx
+2025-06-16 14:01:13.646 | INFO     | src.ingestion.document_parser:_parse_json:182 - JSON parsed successfully: data\raw\test\test_transcricao.json
+2025-06-16 14:01:13.652 | INFO     | src.ingestion.document_parser:_parse_xlsx:205 - XLSX parsed successfully: data\raw\test\test_prontuario.xlsx
+2025-06-16 14:01:13.666 | INFO     | src.ingestion.document_parser:_parse_pdf:95 - PDF parsed successfully: C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:01:13.666 | INFO     | __main__:test_document_parser:173 - Batch parsing: 5/5 documents parsed successfully
+2025-06-16 14:01:13.667 | INFO     | __main__:test_document_parser:175 - File test_consulta.txt: Success
+2025-06-16 14:01:13.667 | INFO     | __main__:test_document_parser:175 - File test_processo.docx: Success
+2025-06-16 14:01:13.667 | INFO     | __main__:test_document_parser:175 - File test_transcricao.json: Success
+2025-06-16 14:01:13.667 | INFO     | __main__:test_document_parser:175 - File test_prontuario.xlsx: Success
+2025-06-16 14:01:13.668 | INFO     | __main__:test_document_parser:175 - File formulario HCR _121614.pdf: Success
+2025-06-16 14:01:13.668 | INFO     | __main__:test_document_parser:181 - Document parser test completed.
+2025-06-16 14:10:51.364 | INFO     | __main__:test_document_parser:144 - Created 5 test files in data\raw\test
+2025-06-16 14:10:51.368 | INFO     | src.utils.config:load_config:31 - Configuration loaded from config\config.yaml
+2025-06-16 14:10:51.368 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_consulta.txt
+2025-06-16 14:10:51.371 | INFO     | src.ingestion.document_parser:_parse_txt:138 - TXT parsed successfully: data\raw\test\test_consulta.txt
+2025-06-16 14:10:51.372 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_consulta.txt
+2025-06-16 14:10:51.372 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 14:10:51.373 | INFO     | __main__:test_document_parser:156 - Content length: 640 characters
+2025-06-16 14:10:51.373 | INFO     | __main__:test_document_parser:157 - Document ID: 2248c022-6cc9-4bce-be9d-b6830e1ac667
+2025-06-16 14:10:51.373 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:10:51.373 | INFO     | __main__:test_document_parser:163 - Content sample: CONSULTA PSIQUIÁTRICA Data: 15 03 2024 Psiquiatra: Dr. João Silva Paciente: Maria Oliveira Queixa Principal: A paciente relata ansiedade e insônia há aproximadamente 3 meses. História da Doença: A pac...
+2025-06-16 14:10:51.374 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:10:51.374 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_processo.docx
+2025-06-16 14:10:51.385 | INFO     | src.ingestion.document_parser:_parse_docx:119 - DOCX parsed successfully: data\raw\test\test_processo.docx
+2025-06-16 14:10:51.386 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_processo.docx
+2025-06-16 14:10:51.386 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.LEGAL_RECORD
+2025-06-16 14:10:51.386 | INFO     | __main__:test_document_parser:156 - Content length: 777 characters
+2025-06-16 14:10:51.386 | INFO     | __main__:test_document_parser:157 - Document ID: 1b619605-64c2-48ff-8dd5-38098ea70f26
+2025-06-16 14:10:51.387 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:10:51.387 | INFO     | __main__:test_document_parser:163 - Content sample: PROCESSO No 12345-67.2024.8.26.0100 TRIBUNAL DE JUSTIÇA DO ESTADO DE SÃO PAULO Vara Criminal Juiz: Dr. Carlos Mendes SENTENÇA Processo: 12345-67.2024.8.26.0100 Réu: José Santos Vítima: Ana Pereira FUN...
+2025-06-16 14:10:51.387 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:10:51.387 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_transcricao.json
+2025-06-16 14:10:51.391 | INFO     | src.ingestion.document_parser:_parse_json:182 - JSON parsed successfully: data\raw\test\test_transcricao.json
+2025-06-16 14:10:51.392 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_transcricao.json
+2025-06-16 14:10:51.392 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 14:10:51.392 | INFO     | __main__:test_document_parser:156 - Content length: 866 characters
+2025-06-16 14:10:51.393 | INFO     | __main__:test_document_parser:157 - Document ID: 57c87275-d0cc-4114-958f-2df9d9c4c7f2
+2025-06-16 14:10:51.393 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:10:51.393 | INFO     | __main__:test_document_parser:163 - Content sample: consulta_id :  C-2024-001 ,  data :  2024-03-15 ,  psiquiatra :  Dra. Ana Costa ,  paciente :  Roberto Almeida ,  transcricao :  Dra. Ana: Como você está se sentindo hoje? n nRoberto: Estou muito ansi...
+2025-06-16 14:10:51.393 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:10:51.394 | INFO     | __main__:test_document_parser:152 - Testing parser on data\raw\test\test_prontuario.xlsx
+2025-06-16 14:10:51.406 | INFO     | src.ingestion.document_parser:_parse_xlsx:205 - XLSX parsed successfully: data\raw\test\test_prontuario.xlsx
+2025-06-16 14:10:51.406 | INFO     | __main__:test_document_parser:154 - Successfully parsed data\raw\test\test_prontuario.xlsx
+2025-06-16 14:10:51.407 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.CONSULTATION_TRANSCRIPT
+2025-06-16 14:10:51.407 | INFO     | __main__:test_document_parser:156 - Content length: 320 characters
+2025-06-16 14:10:51.407 | INFO     | __main__:test_document_parser:157 - Document ID: 9f460c74-f56b-4e0d-8f9e-247ce04761b7
+2025-06-16 14:10:51.407 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:10:51.408 | INFO     | __main__:test_document_parser:163 - Content sample: Sheet: Sheet1 Data Tipo Queixa Diagnóstico Medicação Observações 2024-03-15 Consulta Ansiedade e insônia F41.1 Sertralina 50mg Paciente relata melhora 2024-02-15 Retorno Melhora da ansiedade F41.1 Ser...
+2025-06-16 14:10:51.408 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:10:51.408 | INFO     | __main__:test_document_parser:152 - Testing parser on C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:10:51.424 | INFO     | src.ingestion.document_parser:_parse_pdf:95 - PDF parsed successfully: C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:10:51.424 | INFO     | __main__:test_document_parser:154 - Successfully parsed C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:10:51.425 | INFO     | __main__:test_document_parser:155 - Document type: DocumentType.MEDICAL_RECORD
+2025-06-16 14:10:51.425 | INFO     | __main__:test_document_parser:156 - Content length: 962 characters
+2025-06-16 14:10:51.425 | INFO     | __main__:test_document_parser:157 - Document ID: 51329595-d860-452a-a07a-6c29f4fbf660
+2025-06-16 14:10:51.426 | INFO     | __main__:test_document_parser:160 - Document validation: Passed
+2025-06-16 14:10:51.426 | INFO     | __main__:test_document_parser:163 - Content sample: Nome: _________________________________________ Idade: ____________ Local: ____________________________________________________________ Data: _____ ____ ____ Formulário HCR -20  Cessação de Periculosi...
+2025-06-16 14:10:51.426 | INFO     | __main__:test_document_parser:164 - --------------------------------------------------------------------------------
+2025-06-16 14:10:51.426 | INFO     | __main__:test_document_parser:169 - Testing batch parsing...
+2025-06-16 14:10:51.427 | INFO     | src.ingestion.document_parser:_parse_txt:138 - TXT parsed successfully: data\raw\test\test_consulta.txt
+2025-06-16 14:10:51.433 | INFO     | src.ingestion.document_parser:_parse_docx:119 - DOCX parsed successfully: data\raw\test\test_processo.docx
+2025-06-16 14:10:51.433 | INFO     | src.ingestion.document_parser:_parse_json:182 - JSON parsed successfully: data\raw\test\test_transcricao.json
+2025-06-16 14:10:51.439 | INFO     | src.ingestion.document_parser:_parse_xlsx:205 - XLSX parsed successfully: data\raw\test\test_prontuario.xlsx
+2025-06-16 14:10:51.453 | INFO     | src.ingestion.document_parser:_parse_pdf:95 - PDF parsed successfully: C:\Users\raff\Desktop\V2RT\DATA\PDF\formulario HCR _121614.pdf
+2025-06-16 14:10:51.453 | INFO     | __main__:test_document_parser:173 - Batch parsing: 5/5 documents parsed successfully
+2025-06-16 14:10:51.454 | INFO     | __main__:test_document_parser:175 - File test_consulta.txt: Success
+2025-06-16 14:10:51.454 | INFO     | __main__:test_document_parser:175 - File test_processo.docx: Success
+2025-06-16 14:10:51.454 | INFO     | __main__:test_document_parser:175 - File test_transcricao.json: Success
+2025-06-16 14:10:51.455 | INFO     | __main__:test_document_parser:175 - File test_prontuario.xlsx: Success
+2025-06-16 14:10:51.455 | INFO     | __main__:test_document_parser:175 - File formulario HCR _121614.pdf: Success
+2025-06-16 14:10:51.455 | INFO     | __main__:test_document_parser:181 - Document parser test completed.
