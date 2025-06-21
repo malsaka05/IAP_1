@@ -9,6 +9,81 @@ security:
   audit_logging: true
   access_control: true
 
+# LightRAG Configuration (Primary RAG Engine)
+lightrag:
+  enabled: true
+  working_dir: "./data/lightrag"
+  
+  # Local LLM Configuration (Ollama)
+  llm:
+    provider: "ollama"
+    model: "gemma2:27b"
+    host: "http://localhost:11434"
+    timeout: 300
+    max_tokens: 32768
+    temperature: 0.1
+    context_window: 32768
+    
+  # Local Embedding Configuration  
+  embedding:
+    provider: "ollama"
+    model: "nomic-embed-text"
+    host: "http://localhost:11434"
+    dimension: 768
+    
+  # Portuguese Optimization
+  portuguese_optimization:
+    enabled: true
+    entity_types:
+      - "PESSOA"       # Person
+      - "CONDIÇÃO"     # Medical Condition  
+      - "MEDICAÇÃO"    # Medication
+      - "CRIME"        # Crime
+      - "INSTITUIÇÃO"  # Institution
+      - "PROCEDIMENTO" # Procedure
+      
+  # Graph Configuration
+  graph:
+    chunk_token_size: 1200
+    chunk_overlap_token_size: 100
+    max_async: 4
+    enable_llm_cache: true
+    enable_entity_cache: true
+    
+  # Query Modes
+  query_modes:
+    default: "hybrid"
+    available: ["naive", "local", "global", "hybrid"]
+    
+# Ollama Configuration
+ollama:
+  host: "http://localhost:11434"
+  timeout: 300
+  
+  # Primary models for forensic psychiatry
+  models:
+    llm: "gemma2:27b"         # Primary language model
+    embedding: "nomic-embed-text"  # Embedding model
+    backup_llm: "gemma2:9b"   # Fallback for lighter tasks
+    
+  # Model-specific settings
+  model_config:
+    gemma2_27b:
+      temperature: 0.1
+      top_p: 0.9
+      top_k: 40
+      repeat_penalty: 1.1
+      context_length: 32768
+      
+    nomic_embed_text:
+      dimension: 768
+      max_sequence_length: 8192
+
+# Legacy RAG Configuration (Fallback)
+legacy_rag:
+  enabled: true  # Keep as fallback for comparison
+  use_as_primary: false  # LightRAG is primary
+  
 # Database Configuration
 databases:
   # Neo4j Knowledge Graph (local)
@@ -27,7 +102,12 @@ databases:
 
 # Embedding Models
 embeddings:
-  # BioBERT for medical/legal Portuguese text
+  # Primary: Ollama embeddings via LightRAG
+  primary:
+    provider: "ollama"
+    model: "nomic-embed-text"
+    
+  # Fallback: Local models
   biobert:
     model_name: "neuralmind/bert-base-portuguese-cased"
     max_length: 512
@@ -167,4 +247,53 @@ validation:
   content_validation:
     min_length: 10
     max_length: 100000
-    allowed_languages: ["pt-BR", "pt"] 
+    allowed_languages: ["pt-BR", "pt"]
+
+# Chunking configuration  
+chunking:
+  chunk_size: 1000
+  min_chunk_size: 250
+  overlap_size: 200
+  chunk_by_sentences: true
+  respect_document_boundaries: true
+
+# Hybrid GraphRAG configuration
+hybrid_rag:
+  # Primary engine selection
+  primary_engine: "lightrag"  # Use LightRAG by default
+  fallback_engine: "traditional"
+  
+  # Vector retrieval settings
+  vector_retrieval_multiplier: 2.0
+  similarity_threshold: 0.6
+  
+  # Knowledge graph filtering
+  entity_overlap_threshold: 0.3
+  max_graph_expansion: 3
+
+# System Integration
+integration:
+  # Default pipeline mode
+  default_mode: "lightrag_primary"
+  
+  # Available modes:
+  # - lightrag_only: Use only LightRAG
+  # - lightrag_primary: LightRAG with legacy fallback  
+  # - hybrid_comparison: Compare both systems
+  # - legacy_only: Traditional RAG only (for testing)
+  modes:
+    lightrag_only:
+      enabled: true
+      description: "Pure LightRAG with Ollama"
+      
+    lightrag_primary:
+      enabled: true
+      description: "LightRAG primary with legacy fallback"
+      
+    hybrid_comparison:
+      enabled: true  
+      description: "Compare LightRAG vs traditional RAG"
+      
+    legacy_only:
+      enabled: false
+      description: "Traditional RAG only" 
