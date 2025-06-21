@@ -20,6 +20,7 @@ from src.lightrag_integration.forensic_rag_pipeline import (
     ForensicRAGPipeline
 )
 from src.utils.config import load_config
+from src.utils.gpu_memory_manager import GPUMemoryManager
 
 
 async def main():
@@ -33,6 +34,30 @@ async def main():
         level="INFO"
     )
     
+    # Initialize and optimize GPU memory for maximum performance
+    print("🚀 Brazilian Portuguese Forensic Psychiatry RAG System")
+    print("🎯 Initializing RTX 3090 GPU optimization...")
+    
+    gpu_manager = GPUMemoryManager()
+    
+    print(f"🔧 GPU Device: {gpu_manager.device}")
+    print(f"💾 Total VRAM: {gpu_manager.get_gpu_memory_info()['memory_total']:.2f}GB")
+    print(f"🧠 Current usage: {gpu_manager.get_gpu_memory_info()['memory_usage_percent']:.1f}%")
+    
+    # Perform comprehensive VRAM optimization for LightRAG
+    print("\n🧹 Optimizing VRAM for maximum performance...")
+    optimization_results = gpu_manager.optimize_for_lightrag()
+    
+    if optimization_results["optimization_successful"]:
+        print(f"✅ VRAM optimization successful!")
+        print(f"   Available VRAM: {optimization_results['available_vram_gb']:.2f}GB")
+        print(f"   Recommended batch size: {optimization_results['recommended_batch_size']}")
+    else:
+        print(f"⚠️  VRAM optimization had issues: {optimization_results.get('error', 'Unknown error')}")
+        print("   Continuing with default settings...")
+    
+    print("=" * 60)
+    
     parser = argparse.ArgumentParser(
         description="Brazilian Portuguese Forensic Psychiatry RAG System with LightRAG + Ollama"
     )
@@ -42,7 +67,7 @@ async def main():
     
     # Interactive mode
     interactive_parser = subparsers.add_parser('interactive', help='Start interactive query mode')
-    interactive_parser.add_argument('--model', default='gemma2:27b', help='Ollama model to use')
+    interactive_parser.add_argument('--model', default='gemma3:27b', help='Ollama model to use')
     interactive_parser.add_argument('--working-dir', help='LightRAG working directory')
     interactive_parser.add_argument('--mode', default='lightrag_primary', 
                                    choices=['lightrag_only', 'lightrag_primary', 'hybrid_comparison'],
@@ -51,7 +76,7 @@ async def main():
     # Process documents
     process_parser = subparsers.add_parser('process', help='Process documents into knowledge base')
     process_parser.add_argument('directory', help='Directory containing documents to process')
-    process_parser.add_argument('--model', default='gemma2:27b', help='Ollama model to use')
+    process_parser.add_argument('--model', default='gemma3:27b', help='Ollama model to use')
     process_parser.add_argument('--working-dir', help='LightRAG working directory')
     process_parser.add_argument('--recursive', action='store_true', help='Process subdirectories')
     process_parser.add_argument('--mode', default='lightrag_primary',
@@ -61,7 +86,7 @@ async def main():
     # Single query
     query_parser = subparsers.add_parser('query', help='Execute single query')
     query_parser.add_argument('query', help='Query text in Portuguese')
-    query_parser.add_argument('--model', default='gemma2:27b', help='Ollama model to use')
+    query_parser.add_argument('--model', default='gemma3:27b', help='Ollama model to use')
     query_parser.add_argument('--working-dir', help='LightRAG working directory')
     query_parser.add_argument('--context', choices=['medical', 'legal', 'psychiatric'], 
                              help='Context type for query')
@@ -72,7 +97,7 @@ async def main():
     # Batch processing
     batch_parser = subparsers.add_parser('batch', help='Process batch of queries from file')
     batch_parser.add_argument('file', help='File containing queries (one per line)')
-    batch_parser.add_argument('--model', default='gemma2:27b', help='Ollama model to use')
+    batch_parser.add_argument('--model', default='gemma3:27b', help='Ollama model to use')
     batch_parser.add_argument('--working-dir', help='LightRAG working directory')
     batch_parser.add_argument('--context', choices=['medical', 'legal', 'psychiatric'],
                              help='Context type for all queries')
@@ -111,7 +136,7 @@ async def main():
         await setup_system(args.check_ollama)
 
 
-async def run_interactive_mode(model: str = 'gemma2:27b', 
+async def run_interactive_mode(model: str = 'gemma3:27b', 
                               working_dir: Optional[str] = None,
                               mode: str = 'lightrag_primary'):
     """Run interactive query mode"""

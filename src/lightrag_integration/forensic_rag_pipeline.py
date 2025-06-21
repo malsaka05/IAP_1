@@ -12,8 +12,8 @@ from datetime import datetime
 
 from .lightrag_adapter import LightRAGAdapter
 from ..utils.models import Document, DocumentType
-from ..document_parsing.document_parser import DocumentParser
-from ..utils.config import load_config
+from ..ingestion.document_parser import DocumentParser
+from ..utils.config import get_lightrag_config
 
 
 class ForensicRAGPipeline:
@@ -25,12 +25,12 @@ class ForensicRAGPipeline:
     
     def __init__(self, 
                  working_dir: Optional[str] = None,
-                 llm_model: str = "gemma2:27b",
+                 llm_model: str = "gemma3:27b",
                  enable_legacy_fallback: bool = True,
                  mode: str = "lightrag_primary"):
         
-        self.config = load_config()
-        self.working_dir = working_dir or self.config.get('lightrag', {}).get('working_dir', './data/lightrag')
+        self.config = get_lightrag_config()
+        self.working_dir = working_dir or self.config.get('working_dir', './data/lightrag')
         
         # Pipeline mode configuration
         self.mode = mode
@@ -618,8 +618,8 @@ class ForensicRAGPipeline:
             test_result = await self.lightrag_adapter.lightrag_manager.query_async(test_query, mode="naive")
             
             health_status['components']['query_system'] = {
-                'status': 'healthy' if 'result' in test_result else 'warning',
-                'test_query_successful': 'result' in test_result
+                'status': 'healthy' if test_result.get('success', False) else 'warning',
+                'test_query_successful': test_result.get('success', False)
             }
             
             # Check document parser
@@ -666,7 +666,7 @@ class ForensicRAGPipeline:
 
 
 async def create_forensic_pipeline(working_dir: Optional[str] = None,
-                                 llm_model: str = "gemma2:27b",
+                                 llm_model: str = "gemma3:27b",
                                  mode: str = "lightrag_primary") -> ForensicRAGPipeline:
     """
     Create and initialize a forensic RAG pipeline with LightRAG + Ollama.
@@ -695,7 +695,8 @@ async def create_forensic_pipeline(working_dir: Optional[str] = None,
 async def quick_forensic_query(query: str, 
                               working_dir: Optional[str] = None,
                               context_type: Optional[str] = None,
-                              llm_model: str = "gemma2:27b") -> str:
+                              llm_model: str = "gemma3:27b",
+                              mode: str = "hybrid") -> str:
     """
     Quick forensic psychiatry query using LightRAG + Ollama.
     
@@ -716,6 +717,7 @@ async def quick_forensic_query(query: str,
     
     result = await pipeline.query_forensic_knowledge(
         query=query,
+        mode=mode,
         context_type=context_type
     )
     

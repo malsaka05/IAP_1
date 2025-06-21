@@ -1,22 +1,21 @@
 """
-LightRAG Manager for Forensic Psychiatry RAG System
-Manages LightRAG integration with Brazilian Portuguese medical/legal documents
-Uses Ollama for completely local operation with Gemma3:27B
+LightRAG Manager for Forensic Psychiatry Documents
+Integrates LightRAG with Ollama for local GraphRAG capabilities
 """
 
-import os
 import asyncio
-from typing import List, Dict, Any, Optional, Union
+import json
 from pathlib import Path
+from typing import List, Dict, Any, Optional
 from loguru import logger
-from datetime import datetime
 
 try:
     from lightrag import LightRAG, QueryParam
-    from lightrag.llm import ollama_model_complete, ollama_embed
-    from lightrag.utils import EmbeddingDim
-    from lightrag.base import BaseKVStorage
+    from lightrag.utils import EmbeddingFunc
+    from lightrag.llm.ollama import ollama_model_complete, ollama_embed
+    from lightrag.kg.shared_storage import initialize_pipeline_status
     LIGHTRAG_AVAILABLE = True
+    logger.info("LightRAG successfully imported from lightrag-hku package")
 except ImportError:
     logger.warning("LightRAG not installed. Using fallback implementation.")
     LIGHTRAG_AVAILABLE = False
@@ -32,6 +31,7 @@ except ImportError:
 
 from ..utils.models import Document, TextChunk, DocumentType
 from ..utils.config import get_lightrag_config, get_embedding_config
+from ..utils.gpu_memory_manager import get_gpu_manager, auto_cleanup, memory_context
 from ..embeddings.embedding_generator import EmbeddingGenerator
 
 
@@ -39,10 +39,11 @@ class LightRAGManager:
     """
     Manages LightRAG integration for forensic psychiatry documents.
     Provides advanced graph-based RAG capabilities with Portuguese language support.
-    Uses Ollama for completely local operation.
+    Uses LightRAG's built-in Ollama integration for completely local operation.
+    Includes comprehensive GPU memory management for RTX 3090 optimization.
     """
     
-    def __init__(self, working_dir: Optional[str] = None, llm_model: str = "gemma2:27b"):
+    def __init__(self, working_dir: Optional[str] = None, llm_model: str = "gemma3:27b"):
         if not LIGHTRAG_AVAILABLE:
             raise ImportError("LightRAG is required. Install with: pip install lightrag")
         
@@ -54,12 +55,14 @@ class LightRAGManager:
         Path(self.working_dir).mkdir(parents=True, exist_ok=True)
         
         # Ollama configuration
-        self.ollama_host = self.config.get('llm', {}).get('host', 'http://localhost:11434')
         self.llm_model = llm_model
-        self.embedding_model = self.config.get('embedding', {}).get('model', 'nomic-embed-text')
+        self.embedding_model = self.config.get('embedding', {}).get('model', 'nomic-embed-text:latest')
         
-        # Initialize LightRAG with Portuguese-optimized settings
-        self.rag = self._initialize_lightrag_ollama()
+        # Initialize GPU memory manager
+        self.gpu_manager = get_gpu_manager(memory_threshold=0.8)  # RTX 3090 optimization
+        
+        # Initialize LightRAG with proper Ollama integration
+        self.rag = self._initialize_lightrag_with_ollama()
         self._initialized = False
         
         # Integration with our existing components
@@ -67,389 +70,387 @@ class LightRAGManager:
         
         logger.info(f"LightRAG Manager initialized with Ollama - Model: {self.llm_model}")
         logger.info(f"Working directory: {self.working_dir}")
+        logger.info(f"GPU Memory Manager: {self.gpu_manager.device}")
     
-    def _initialize_lightrag_ollama(self) -> LightRAG:
-        """Initialize LightRAG with Ollama for completely local operation"""
+    def _initialize_lightrag_with_ollama(self) -> LightRAG:
+        """Initialize LightRAG with proper Ollama configuration as per official documentation"""
         
-        # Portuguese-specific prompts for better entity extraction
-        entity_extract_prompt = """
-        -Informações Meta-
-        Abaixo está uma instrução que descreve uma tarefa para analisar documentos médicos e jurídicos em português brasileiro.
+        # Clear GPU memory before initialization
+        self.gpu_manager.clear_gpu_memory(force=True)
         
-        -Dados Reais-
-        Você é um especialista mundial em medicina forense e direito brasileiro, especializado em psiquiatria forense.
-        Você precisa extrair entidades do seguinte texto em português. Essas entidades podem incluir:
-        - PESSOA (Pessoas): pacientes, médicos, advogados, juízes, réus, testemunhas
-        - CONDIÇÃO (Condições médicas): transtornos mentais, diagnósticos, sintomas
-        - MEDICAÇÃO (Medicamentos): medicamentos, dosagens, tratamentos
-        - CRIME (Crimes): tipos de crime, artigos do código penal
-        - INSTITUIÇÃO (Instituições): hospitais, tribunais, delegacias
-        - PROCEDIMENTO (Procedimentos legais/médicos): perícias, consultas, audiências
+        # Create custom GPU-accelerated embedding function
+        async def gpu_embedding_func(texts: List[str]) -> List[List[float]]:
+            """Custom GPU-accelerated embedding function using our EmbeddingGenerator"""
+            try:
+                if isinstance(texts, str):
+                    texts = [texts]
+                
+                # Use batch processing for better GPU utilization
+                embeddings = self.embedding_generator.generate_batch_embeddings(
+                    texts, 
+                    model_type="sentence_transformer"
+                )
+                
+                # Convert numpy arrays to lists
+                embeddings_list = [emb.tolist() for emb in embeddings]
+                
+                logger.debug(f"🚀 Generated {len(embeddings_list)} GPU embeddings (batch), "
+                           f"dimensions: {len(embeddings_list[0]) if embeddings_list else 0}")
+                return embeddings_list
+                
+            except Exception as e:
+                logger.error(f"GPU embedding function failed: {e}")
+                # Fallback to Ollama embedding if GPU fails
+                logger.warning("Falling back to CPU-based Ollama embeddings")
+                try:
+                    result = ollama_embed(
+                        texts,
+                        embed_model=self.embedding_model,
+                        host="http://localhost:11434"
+                    )
+                    # Handle both sync and async ollama_embed
+                    return await result if hasattr(result, '__await__') else result
+                except Exception as fallback_e:
+                    logger.error(f"Fallback embedding also failed: {fallback_e}")
+                    # Return empty embeddings as last resort
+                    return [[0.0] * 512 for _ in texts]
         
-        Extraia entidades em português, mantendo a terminologia original.
-        
-        Formato de Extração de Entidades:
-        (nome_entidade<|>tipo_entidade<|>descrição_entidade)
-        
-        Texto: {input_text}
-        """
-        
-        relation_extract_prompt = """
-        -Informações Meta-
-        Abaixo está uma instrução para analisar relacionamentos em documentos de psiquiatria forense brasileira.
-        
-        -Dados Reais-
-        Você é um especialista em psiquiatria forense e medicina legal brasileira.
-        Dadas as entidades, analise os relacionamentos entre elas no contexto de:
-        - Relacionamentos paciente-médico
-        - Relacionamentos crime-vítima
-        - Relacionamentos diagnóstico-tratamento
-        - Relacionamentos de procedimentos legais
-        
-        Gere relacionamentos em português usando terminologia médica e legal apropriada.
-        
-        Formato de Relacionamento:
-        (entidade_origem<|>relacionamento<|>entidade_destino<|>descrição_relacionamento)
-        
-        Entidades: {input_text}
-        """
-        
-        # Configure Ollama LLM function
-        def ollama_llm_func(prompt: str, **kwargs) -> str:
-            """Local Ollama LLM function for LightRAG"""
-            return asyncio.run(ollama_model_complete(
-                prompt=prompt,
-                model=self.llm_model,
-                host=self.ollama_host,
-                **kwargs
-            ))
-        
-        # Configure Ollama embedding function  
-        def ollama_embed_func(texts: list[str]) -> list[list[float]]:
-            """Local Ollama embedding function for LightRAG"""
-            return asyncio.run(ollama_embed(
-                texts=texts,
-                embed_model=self.embedding_model,
-                host=self.ollama_host
-            ))
-        
-        # Initialize LightRAG with Ollama
+        # Initialize LightRAG with Ollama following the official pattern
         rag = LightRAG(
             working_dir=self.working_dir,
-            llm_model_func=ollama_llm_func,
-            embed_func=EmbeddingDim(
-                embedding_dim=self.config.get('embedding', {}).get('dimension', 768),
-                func=ollama_embed_func
+            llm_model_func=ollama_model_complete,  # Use LightRAG's built-in Ollama LLM function
+            llm_model_name=self.llm_model,  # Set the model name
+            llm_model_kwargs={
+                "host": "http://localhost:11434",
+                "options": {
+                    "temperature": 0.1,
+                    "top_p": 0.9,
+                    "top_k": 40,
+                    "repeat_penalty": 1.1,
+                    "num_ctx": 32768
+                }
+            },
+            # Use our custom GPU-accelerated embedding function
+            embedding_func=EmbeddingFunc(
+                embedding_dim=512,  # Match our Sentence Transformer model dimensions
+                max_token_size=8192,
+                func=gpu_embedding_func  # Custom GPU function instead of ollama_embed
             ),
-            entity_extract_prompt=entity_extract_prompt,
-            relation_extract_prompt=relation_extract_prompt,
-            # Optimize for Portuguese text
+            # Optimize for Portuguese text and forensic psychiatry
             chunk_token_size=self.config.get('graph', {}).get('chunk_token_size', 1200),
             chunk_overlap_token_size=self.config.get('graph', {}).get('chunk_overlap_token_size', 100),
-            max_async=self.config.get('graph', {}).get('max_async', 4),
-            max_tokens=self.config.get('llm', {}).get('max_tokens', 32768),
-            enable_llm_cache=self.config.get('graph', {}).get('enable_llm_cache', True)
+            llm_model_max_async=self.config.get('graph', {}).get('max_async', 4),
+            llm_model_max_token_size=self.config.get('llm', {}).get('max_tokens', 32768),
+            enable_llm_cache=self.config.get('graph', {}).get('enable_llm_cache', True),
+            # Portuguese language optimization for forensic psychiatry
+            addon_params={
+                "language": "Portuguese",
+                "entity_types": ["PESSOA", "DIAGNÓSTICO", "PROCEDIMENTO", "INSTITUIÇÃO", "MEDICAMENTO", "CONCEITO_LEGAL"]
+            }
         )
         
+        logger.info("🚀 LightRAG initialized with GPU-accelerated embeddings")
         return rag
     
+    @auto_cleanup(cleanup_before=True, cleanup_after=True)
     async def initialize_async(self):
-        """Initialize async components of LightRAG"""
+        """Initialize async components of LightRAG with GPU memory management"""
         if not self._initialized:
             try:
-                # Check Ollama connectivity
-                await self._verify_ollama_connection()
+                # Check memory health before initialization
+                health = self.gpu_manager.check_memory_health()
+                if health["status"] == "critical":
+                    logger.warning("GPU memory critical before initialization - forcing cleanup")
+                    self.gpu_manager.clear_gpu_memory(force=True)
                 
                 # Initialize LightRAG storages
                 await self.rag.initialize_storages()
                 
+                # Initialize pipeline status for document processing
+                await initialize_pipeline_status()
+                
                 self._initialized = True
-                logger.info("LightRAG async initialization completed with Ollama")
+                logger.info("LightRAG async initialization completed with Ollama integration")
+                
+                # Log memory status after initialization
+                memory_info = self.gpu_manager.get_gpu_memory_info()
+                logger.info(f"GPU Memory after init: {memory_info['memory_usage_percent']:.1f}% used, "
+                           f"{memory_info['memory_allocated']:.2f}GB allocated")
+                
             except Exception as e:
                 logger.error(f"Failed to initialize LightRAG async components: {e}")
+                # Clear memory on failure
+                self.gpu_manager.clear_gpu_memory(force=True)
                 raise
     
-    async def _verify_ollama_connection(self):
-        """Verify Ollama is running and models are available"""
-        try:
-            import httpx
+    @auto_cleanup(cleanup_before=False, cleanup_after=True)
+    async def insert_documents(self, documents: List[Document]) -> Dict[str, Any]:
+        """
+        Insert documents into LightRAG for graph-based indexing with GPU memory management
+        
+        Args:
+            documents: List of Document objects to insert
             
-            # Check if Ollama is running
-            async with httpx.AsyncClient() as client:
-                response = await client.get(f"{self.ollama_host}/api/tags")
-                if response.status_code == 200:
-                    models = response.json().get('models', [])
-                    model_names = [model['name'] for model in models]
-                    
-                    # Check if required models are available
-                    if self.llm_model not in model_names:
-                        logger.warning(f"LLM model {self.llm_model} not found in Ollama. Available: {model_names}")
-                        logger.info(f"To install: ollama pull {self.llm_model}")
-                    
-                    if self.embedding_model not in model_names:
-                        logger.warning(f"Embedding model {self.embedding_model} not found in Ollama. Available: {model_names}")
-                        logger.info(f"To install: ollama pull {self.embedding_model}")
-                    
-                    logger.info(f"Ollama connection verified. Available models: {len(model_names)}")
-                else:
-                    raise Exception(f"Ollama not responding: {response.status_code}")
-                    
-        except Exception as e:
-            logger.error(f"Failed to verify Ollama connection: {e}")
-            logger.info("Make sure Ollama is running: ollama serve")
-            raise
-    
-    async def insert_documents_async(self, documents: List[Document]) -> Dict[str, Any]:
-        """Insert documents into LightRAG asynchronously"""
+        Returns:
+            Dict with insertion results and statistics
+        """
         if not self._initialized:
             await self.initialize_async()
         
         results = {
-            'total_documents': len(documents),
-            'successful_insertions': 0,
-            'failed_insertions': 0,
-            'errors': []
+            "inserted_count": 0,
+            "failed_count": 0,
+            "total_chunks": 0,
+            "errors": [],
+            "memory_stats": {}
         }
         
-        for doc in documents:
-            try:
-                # Prepare document content with metadata
-                content = self._prepare_document_content(doc)
+        try:
+            # Monitor memory before insertion
+            memory_before = self.gpu_manager.monitor_memory_usage()
+            logger.info(f"Memory before insertion: GPU {memory_before['memory_usage_percent']:.1f}%, "
+                       f"CPU {memory_before['cpu_percent']:.1f}%")
+            
+            # Prepare document texts for LightRAG
+            document_texts = []
+            document_ids = []
+            
+            for doc in documents:
+                # Combine document content with metadata for better context
+                content_parts = [
+                    f"Documento: {doc.source}",
+                    f"Tipo: {doc.document_type.value}",
+                    ""
+                ]
                 
-                # Insert into LightRAG
-                await self.rag.ainsert(content)
+                # Add main content
+                if hasattr(doc, 'chunks') and doc.chunks:
+                    # If document has chunks, combine them
+                    full_text = "\n\n".join([chunk.content for chunk in doc.chunks])
+                else:
+                    # Use raw content
+                    full_text = doc.content
                 
-                results['successful_insertions'] += 1
-                logger.info(f"Successfully inserted document: {doc.id}")
+                content_parts.append(full_text)
                 
-            except Exception as e:
-                results['failed_insertions'] += 1
-                results['errors'].append(f"Document {doc.id}: {str(e)}")
-                logger.error(f"Failed to insert document {doc.id}: {e}")
+                # Add metadata if available
+                if doc.metadata:
+                    content_parts.extend([
+                        "",
+                        "Metadados:",
+                        json.dumps(doc.metadata, ensure_ascii=False, indent=2)
+                    ])
+                
+                document_texts.append("\n".join(content_parts))
+                document_ids.append(str(doc.id))
+                
+                results["total_chunks"] += len(doc.chunks) if hasattr(doc, 'chunks') and doc.chunks else 1
+            
+            # Insert documents into LightRAG with memory monitoring
+            logger.info(f"Inserting {len(document_texts)} documents into LightRAG...")
+            
+            # Use memory context for insertion
+            with memory_context(cleanup_before=False, cleanup_after=False):
+                # Use LightRAG's insert method with document IDs
+                await self.rag.ainsert(document_texts, ids=document_ids)
+            
+            results["inserted_count"] = len(document_texts)
+            
+            # Monitor memory after insertion
+            memory_after = self.gpu_manager.monitor_memory_usage()
+            results["memory_stats"] = {
+                "before": memory_before,
+                "after": memory_after,
+                "gpu_memory_change": memory_after['memory_usage_percent'] - memory_before['memory_usage_percent']
+            }
+            
+            logger.info(f"Successfully inserted {results['inserted_count']} documents into LightRAG")
+            logger.info(f"Memory after insertion: GPU {memory_after['memory_usage_percent']:.1f}%, "
+                       f"CPU {memory_after['cpu_percent']:.1f}%")
+            
+        except Exception as e:
+            logger.error(f"Failed to insert documents into LightRAG: {e}")
+            results["failed_count"] = len(documents)
+            results["errors"].append(str(e))
+            # Force cleanup on error
+            self.gpu_manager.clear_gpu_memory(force=True)
         
-        logger.info(f"Document insertion completed: {results['successful_insertions']}/{results['total_documents']} successful")
         return results
     
-    def insert_documents_sync(self, documents: List[Document]) -> Dict[str, Any]:
-        """Insert documents into LightRAG synchronously"""
-        return asyncio.run(self.insert_documents_async(documents))
+    # Alias for compatibility
+    async def insert_documents_async(self, documents: List[Document]) -> Dict[str, Any]:
+        """Alias for insert_documents for backward compatibility"""
+        return await self.insert_documents(documents)
     
-    def _prepare_document_content(self, doc: Document) -> str:
-        """Prepare document content with metadata for LightRAG"""
+    @auto_cleanup(cleanup_before=False, cleanup_after=True)
+    async def query(self, query: str, mode: str = "hybrid", **kwargs) -> Dict[str, Any]:
+        """
+        Query LightRAG with forensic psychiatry optimization and GPU memory management
         
-        # Create structured content with metadata
-        metadata_section = f"""
-TIPO DE DOCUMENTO: {doc.document_type.value}
-FONTE: {doc.source}
-DATA: {doc.date.strftime('%d/%m/%Y') if hasattr(doc.date, 'strftime') else str(doc.date)}
-ID: {doc.id}
-
----CONTEÚDO---
-"""
-        
-        return metadata_section + doc.content
-    
-    async def query_async(self, query: str, mode: str = "hybrid") -> Dict[str, Any]:
-        """Query LightRAG asynchronously with different modes"""
+        Args:
+            query: Query string in Portuguese
+            mode: Query mode (local, global, hybrid, naive)
+            **kwargs: Additional query parameters
+            
+        Returns:
+            Dict with query results and metadata
+        """
         if not self._initialized:
             await self.initialize_async()
         
-        start_time = datetime.now()
-        
         try:
-            # Execute query with specified mode
-            result = await self.rag.aquery(query, param=QueryParam(mode=mode))
+            # Monitor memory and CPU before query
+            memory_before = self.gpu_manager.monitor_memory_usage()
             
-            query_time = (datetime.now() - start_time).total_seconds()
+            # Check if model might be running on CPU
+            if memory_before['cpu_percent'] > 70 and memory_before['memory_usage_percent'] < 50:
+                logger.warning(f"High CPU usage ({memory_before['cpu_percent']:.1f}%) with low GPU usage "
+                              f"({memory_before['memory_usage_percent']:.1f}%) - model may be running on CPU")
+                # Clear GPU memory to ensure model loads on GPU
+                self.gpu_manager.clear_gpu_memory(force=True)
             
-            return {
-                'query': query,
-                'mode': mode,
-                'result': result,
-                'processing_time': query_time,
-                'timestamp': datetime.now().isoformat(),
-                'model_used': self.llm_model,
-                'embedding_model': self.embedding_model
+            # Create query parameters
+            query_param = QueryParam(
+                mode=mode,
+                response_type="Multiple Paragraphs",
+                **kwargs
+            )
+            
+            logger.info(f"Querying LightRAG with mode: {mode}")
+            logger.debug(f"Query: {query}")
+            
+            # Execute query with memory monitoring
+            start_time = asyncio.get_event_loop().time()
+            
+            with memory_context(cleanup_before=False, cleanup_after=False):
+                response = await self.rag.aquery(query, param=query_param)
+            
+            end_time = asyncio.get_event_loop().time()
+            query_time = end_time - start_time
+            
+            # Monitor memory after query
+            memory_after = self.gpu_manager.monitor_memory_usage()
+            
+            result = {
+                "answer": response,
+                "mode": mode,
+                "query": query,
+                "success": True,
+                "metadata": {
+                    "response_length": len(response) if response else 0,
+                    "query_time_seconds": query_time,
+                    "timestamp": end_time,
+                    "memory_stats": {
+                        "before": memory_before,
+                        "after": memory_after,
+                        "gpu_memory_change": memory_after['memory_usage_percent'] - memory_before['memory_usage_percent']
+                    }
+                }
             }
+            
+            logger.info(f"LightRAG query completed successfully (mode: {mode}, time: {query_time:.2f}s)")
+            logger.info(f"Memory usage: GPU {memory_after['memory_usage_percent']:.1f}%, "
+                       f"CPU {memory_after['cpu_percent']:.1f}%")
+            
+            return result
             
         except Exception as e:
             logger.error(f"LightRAG query failed: {e}")
+            # Force cleanup on error
+            self.gpu_manager.clear_gpu_memory(force=True)
             return {
-                'query': query,
-                'mode': mode,
-                'result': None,
-                'error': str(e),
-                'processing_time': (datetime.now() - start_time).total_seconds(),
-                'timestamp': datetime.now().isoformat()
+                "answer": f"Erro na consulta: {str(e)}",
+                "mode": mode,
+                "query": query,
+                "success": False,
+                "error": str(e)
             }
-
-    def query_sync(self, query: str, mode: str = "hybrid") -> Dict[str, Any]:
-        """Query LightRAG synchronously"""
-        return asyncio.run(self.query_async(query, mode))
     
-    async def batch_query_async(self, queries: List[str], mode: str = "hybrid") -> List[Dict[str, Any]]:
-        """Execute multiple queries asynchronously"""
-        if not self._initialized:
-            await self.initialize_async()
-        
-        tasks = []
+    # Alias for compatibility
+    async def query_async(self, query: str, mode: str = "hybrid", **kwargs) -> Dict[str, Any]:
+        """Alias for query for backward compatibility"""
+        return await self.query(query, mode, **kwargs)
+    
+    # Batch query method
+    async def batch_query_async(self, queries: List[str], mode: str = "hybrid", **kwargs) -> List[Dict[str, Any]]:
+        """Process multiple queries in batch"""
+        results = []
         for query in queries:
-            task = self.query_async(query, mode)
-            tasks.append(task)
-        
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-        
-        # Process results and handle exceptions
-        processed_results = []
-        for i, result in enumerate(results):
-            if isinstance(result, Exception):
-                processed_results.append({
-                    'query': queries[i],
-                    'mode': mode,
-                    'result': None,
-                    'error': str(result),
-                    'timestamp': datetime.now().isoformat()
-                })
+            result = await self.query(query, mode, **kwargs)
+            results.append(result)
+        return results
+    
+    async def get_graph_statistics(self) -> Dict[str, Any]:
+        """Get statistics about the knowledge graph including memory usage"""
+        try:
+            # Get memory health information
+            memory_health = self.gpu_manager.check_memory_health()
+            
+            # This would require accessing LightRAG's internal storage
+            # For now, return basic info with memory stats
+            stats = {
+                "working_dir": self.working_dir,
+                "llm_model": self.llm_model,
+                "embedding_model": self.embedding_model,
+                "initialized": self._initialized,
+                "memory_health": memory_health
+            }
+            
+            return stats
+            
+        except Exception as e:
+            logger.error(f"Failed to get graph statistics: {e}")
+            return {"error": str(e)}
+    
+    def get_supported_modes(self) -> List[str]:
+        """Get list of supported query modes"""
+        return ["local", "global", "hybrid", "naive"]
+    
+    async def clear_cache(self):
+        """Clear LightRAG cache and GPU memory"""
+        try:
+            # Clear LightRAG cache
+            if hasattr(self.rag, 'aclear_cache'):
+                await self.rag.aclear_cache()
+                logger.info("LightRAG cache cleared")
             else:
-                processed_results.append(result)
-        
-        return processed_results
-    
-    def get_forensic_context_for_rag(self, query: str, max_context_length: int = 8000) -> Dict[str, Any]:
-        """Get forensic-specific context for RAG queries"""
-        
-        # Portuguese forensic psychiatry context keywords
-        forensic_keywords = {
-            'legal': ['crime', 'processo', 'sentença', 'acusação', 'defesa', 'tribunal', 'juiz', 'advogado'],
-            'medical': ['diagnóstico', 'tratamento', 'medicação', 'sintoma', 'psiquiatra', 'consulta'],
-            'psychiatric': ['transtorno', 'doença mental', 'capacidade', 'imputabilidade', 'perícia']
-        }
-        
-        # Analyze query for context
-        query_lower = query.lower()
-        detected_contexts = []
-        
-        for context_type, keywords in forensic_keywords.items():
-            if any(keyword in query_lower for keyword in keywords):
-                detected_contexts.append(context_type)
-        
-        return {
-            'detected_contexts': detected_contexts,
-            'forensic_keywords': forensic_keywords,
-            'enhanced_query': query,
-            'context_length': max_context_length
-        }
-    
-    def compare_rag_modes(self, query: str) -> Dict[str, Any]:
-        """Compare different LightRAG query modes"""
-        
-        modes = ['naive', 'local', 'global', 'hybrid']
-        results = {}
-        
-        for mode in modes:
-            try:
-                start_time = datetime.now()
-                result = self.query_sync(query, mode)
-                end_time = datetime.now()
-                
-                results[mode] = {
-                    'result': result['result'],
-                    'processing_time': (end_time - start_time).total_seconds(),
-                    'success': True
-                }
-            except Exception as e:
-                results[mode] = {
-                    'result': None,
-                    'error': str(e),
-                    'processing_time': 0,
-                    'success': False
-                }
-        
-        return {
-            'query': query,
-            'mode_comparison': results,
-            'timestamp': datetime.now().isoformat()
-        }
-    
-    def get_graph_statistics(self) -> Dict[str, Any]:
-        """Get statistics about the knowledge graph"""
-        try:
-            # Get basic storage information
-            storage_path = Path(self.working_dir)
-            storage_size = sum(f.stat().st_size for f in storage_path.rglob('*') if f.is_file())
+                logger.warning("Cache clearing not supported in this LightRAG version")
             
-            return {
-                'working_directory': str(self.working_dir),
-                'storage_size_bytes': storage_size,
-                'storage_size_mb': round(storage_size / (1024 * 1024), 2),
-                'llm_model': self.llm_model,
-                'embedding_model': self.embedding_model,
-                'ollama_host': self.ollama_host,
-                'initialized': self._initialized,
-                'timestamp': datetime.now().isoformat()
-            }
+            # Clear GPU memory
+            self.gpu_manager.clear_gpu_memory(force=True)
+            logger.info("GPU memory cleared")
+            
         except Exception as e:
-            logger.error(f"Error getting graph statistics: {e}")
-            return {
-                'error': str(e),
-                'timestamp': datetime.now().isoformat()
-            }
+            logger.error(f"Failed to clear cache: {e}")
     
-    def clear_storage(self) -> bool:
-        """Clear LightRAG storage"""
+    async def finalize(self):
+        """Clean up resources including GPU memory"""
         try:
-            import shutil
+            if self._initialized and hasattr(self.rag, 'finalize_storages'):
+                await self.rag.finalize_storages()
+                logger.info("LightRAG resources finalized")
             
-            if Path(self.working_dir).exists():
-                shutil.rmtree(self.working_dir)
-                logger.info(f"Cleared LightRAG storage: {self.working_dir}")
-                return True
-            return False
+            # Final GPU memory cleanup
+            self.gpu_manager.clear_gpu_memory(force=True)
+            logger.info("GPU memory cleared on finalization")
+            
         except Exception as e:
-            logger.error(f"Error clearing storage: {e}")
-            return False
-    
-    def backup_storage(self, backup_path: str) -> bool:
-        """Backup LightRAG storage"""
-        try:
-            import shutil
-            
-            source = Path(self.working_dir)
-            destination = Path(backup_path)
-            
-            if source.exists():
-                shutil.copytree(source, destination, dirs_exist_ok=True)
-                logger.info(f"Backed up LightRAG storage from {source} to {destination}")
-                return True
-            return False
-        except Exception as e:
-            logger.error(f"Error backing up storage: {e}")
-            return False
+            logger.error(f"Error finalizing LightRAG: {e}")
+        finally:
+            self._initialized = False
 
 
-def get_lightrag_config() -> Dict[str, Any]:
-    """Get LightRAG configuration from config file"""
-    from ..utils.config import load_config
-    
-    try:
-        config = load_config()
-        return config.get('lightrag', {})
-    except Exception as e:
-        logger.warning(f"Could not load LightRAG config: {e}")
-        return {
-            'working_dir': './data/lightrag',
-            'llm': {'model': 'gemma2:27b', 'host': 'http://localhost:11434'},
-            'embedding': {'model': 'nomic-embed-text', 'host': 'http://localhost:11434'}
-        }
-
-
-def create_lightrag_manager(working_dir: Optional[str] = None, llm_model: str = "gemma2:27b") -> LightRAGManager:
-    """Create a LightRAG manager instance"""
-    return LightRAGManager(working_dir, llm_model)
+def create_lightrag_manager(working_dir: Optional[str] = None, 
+                          llm_model: str = "gemma3:27b") -> LightRAGManager:
+    """Factory function to create LightRAG manager with GPU optimization"""
+    return LightRAGManager(working_dir=working_dir, llm_model=llm_model)
 
 
 async def quick_rag_query(query: str, working_dir: Optional[str] = None) -> str:
-    """Quick RAG query using LightRAG with Ollama"""
-    manager = create_lightrag_manager(working_dir)
-    result = await manager.query_async(query)
-    return result.get('result', 'No result available') 
+    """Quick function for simple RAG queries with automatic cleanup"""
+    manager = create_lightrag_manager(working_dir=working_dir)
+    try:
+        result = await manager.query(query)
+        return result['answer']
+    finally:
+        await manager.finalize() 

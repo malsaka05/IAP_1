@@ -17,7 +17,7 @@ lightrag:
   # Local LLM Configuration (Ollama)
   llm:
     provider: "ollama"
-    model: "gemma2:27b"
+    model: "gemma3:27b"
     host: "http://localhost:11434"
     timeout: 300
     max_tokens: 32768
@@ -62,13 +62,13 @@ ollama:
   
   # Primary models for forensic psychiatry
   models:
-    llm: "gemma2:27b"         # Primary language model
-    embedding: "nomic-embed-text"  # Embedding model
-    backup_llm: "gemma2:9b"   # Fallback for lighter tasks
+    llm: "gemma3:27b"         # Primary language model
+    embedding: "nomic-embed-text:latest"  # Embedding model
+    backup_llm: "gemma3:4b"   # Fallback for lighter tasks
     
   # Model-specific settings
   model_config:
-    gemma2_27b:
+    gemma3_27b:
       temperature: 0.1
       top_p: 0.9
       top_k: 40

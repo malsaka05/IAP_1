@@ -18,7 +18,7 @@ from .utils.models import Document, TextChunk
 
 # Import LightRAG components (primary)
 from .lightrag_integration.lightrag_manager import LightRAGManager
-from .utils.config import load_config
+from .utils.config import get_config
 
 
 class ProcessingPipeline:
@@ -32,7 +32,7 @@ class ProcessingPipeline:
                  llm_model: str = "gemma2:27b",
                  working_dir: Optional[str] = None):
         
-        self.config = load_config()
+        self.config = get_config()
         self.use_lightrag_primary = use_lightrag_primary
         
         # Initialize LightRAG (primary system)

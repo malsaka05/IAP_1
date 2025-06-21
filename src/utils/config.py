@@ -98,6 +98,12 @@ class ConfigLoader:
             self.load_config()
         return self._config.get('validation', {})
     
+    def get_lightrag_config(self) -> Dict[str, Any]:
+        """Get LightRAG configuration"""
+        if not self._config:
+            self.load_config()
+        return self._config.get('lightrag', {})
+    
     def validate_config(self) -> Configuration:
         """Validate configuration and return validated model"""
         if not self._config:
@@ -243,6 +249,11 @@ def get_security_config() -> Dict[str, Any]:
 def get_validation_config() -> Dict[str, Any]:
     """Get validation configuration"""
     return config_loader.get_validation_config()
+
+
+def get_lightrag_config() -> Dict[str, Any]:
+    """Get LightRAG configuration"""
+    return config_loader.get_lightrag_config()
 
 
 def setup_system() -> None:

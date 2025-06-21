@@ -203,31 +203,105 @@ class EmbeddingGenerator:
             raise ValueError(f"Unknown model type: {model_type}")
     
     def generate_batch_embeddings(self, texts: List[str], model_type: str = "sentence_transformer") -> List[np.ndarray]:
-        """Generate embeddings for a batch of texts"""
+        """Generate embeddings for a batch of texts with true GPU batch processing"""
         if not texts:
             return []
         
+        if model_type == "sentence_transformer":
+            return self._generate_sentence_transformer_batch(texts)
+        elif model_type == "biobert":
+            return self._generate_biobert_batch(texts)
+        else:
+            raise ValueError(f"Unknown model type: {model_type}")
+    
+    def _generate_sentence_transformer_batch(self, texts: List[str]) -> List[np.ndarray]:
+        """Generate embeddings using Sentence Transformer with true batch processing"""
+        if not self.sentence_transformer:
+            raise RuntimeError("Sentence Transformer not loaded")
+        
+        try:
+            # Use Sentence Transformer's native batch processing for maximum GPU utilization
+            embeddings = self.sentence_transformer.encode(
+                texts,
+                batch_size=self.config.get_sentence_transformer_config()['batch_size'],
+                convert_to_numpy=True,
+                normalize_embeddings=True,
+                show_progress_bar=len(texts) > 10,  # Show progress for large batches
+                device=self.config.device
+            )
+            
+            logger.info(f"🚀 Generated {len(embeddings)} GPU embeddings in batch "
+                       f"(batch_size={self.config.get_sentence_transformer_config()['batch_size']})")
+            
+            # Convert to list of arrays
+            return [emb for emb in embeddings]
+            
+        except Exception as e:
+            logger.error(f"Batch embedding failed, falling back to individual processing: {e}")
+            # Fallback to individual processing
+            return self._generate_individual_embeddings(texts, "sentence_transformer")
+    
+    def _generate_biobert_batch(self, texts: List[str]) -> List[np.ndarray]:
+        """Generate embeddings using BioBERT with batch processing"""
+        if not self.biobert_model or not self.biobert_tokenizer:
+            raise RuntimeError("BioBERT not loaded")
+        
+        try:
+            biobert_config = self.config.get_biobert_config()
+            batch_size = biobert_config['batch_size']
+            embeddings = []
+            
+            # Process in smaller batches for BioBERT
+            for i in range(0, len(texts), batch_size):
+                batch_texts = texts[i:i + batch_size]
+                
+                # Tokenize batch
+                inputs = self.biobert_tokenizer(
+                    batch_texts,
+                    return_tensors="pt",
+                    max_length=biobert_config['max_length'],
+                    truncation=True,
+                    padding=True
+                )
+                
+                # Move to device
+                inputs = {k: v.to(biobert_config['device']) for k, v in inputs.items()}
+                
+                # Generate embeddings
+                with torch.no_grad():
+                    outputs = self.biobert_model(**inputs)
+                    # Use [CLS] token embeddings
+                    batch_embeddings = outputs.last_hidden_state[:, 0, :].cpu().numpy()
+                
+                # Normalize embeddings
+                batch_embeddings = batch_embeddings / np.linalg.norm(batch_embeddings, axis=1, keepdims=True)
+                
+                embeddings.extend([emb for emb in batch_embeddings])
+                
+                logger.debug(f"Processed BioBERT batch {i//batch_size + 1}/{(len(texts) + batch_size - 1)//batch_size}")
+            
+            logger.info(f"🚀 Generated {len(embeddings)} BioBERT GPU embeddings in batches")
+            return embeddings
+            
+        except Exception as e:
+            logger.error(f"BioBERT batch embedding failed: {e}")
+            # Fallback to individual processing
+            return self._generate_individual_embeddings(texts, "biobert")
+    
+    def _generate_individual_embeddings(self, texts: List[str], model_type: str) -> List[np.ndarray]:
+        """Fallback method for individual embedding generation"""
         embeddings = []
-        batch_size = self.config.get_sentence_transformer_config()['batch_size'] if model_type == "sentence_transformer" else self.config.get_biobert_config()['batch_size']
+        for text in texts:
+            try:
+                embedding = self.generate_embedding(text, model_type)
+                embeddings.append(embedding)
+            except Exception as e:
+                logger.error(f"Error processing text individually: {e}")
+                # Add zero embedding for failed texts
+                dim = self.config.get_embedding_dimension(model_type)
+                embeddings.append(np.zeros(dim))
         
-        # Process in batches
-        for i in range(0, len(texts), batch_size):
-            batch_texts = texts[i:i + batch_size]
-            batch_embeddings = []
-            
-            for text in batch_texts:
-                try:
-                    embedding = self.generate_embedding(text, model_type)
-                    batch_embeddings.append(embedding)
-                except Exception as e:
-                    logger.error(f"Error processing text in batch: {e}")
-                    # Add zero embedding for failed texts
-                    dim = self.config.get_embedding_dimension(model_type)
-                    batch_embeddings.append(np.zeros(dim))
-            
-            embeddings.extend(batch_embeddings)
-            logger.info(f"Processed batch {i//batch_size + 1}/{(len(texts) + batch_size - 1)//batch_size}")
-        
+        logger.warning(f"Generated {len(embeddings)} embeddings individually (fallback mode)")
         return embeddings
     
     def embed_document(self, document: Document, model_type: str = "sentence_transformer") -> Dict[str, Any]:

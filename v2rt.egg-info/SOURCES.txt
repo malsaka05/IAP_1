@@ -1,9 +1,0 @@
-README.md
-setup.py
-src/__init__.py
-tests/test_document_parser.py
-v2rt.egg-info/PKG-INFO
-v2rt.egg-info/SOURCES.txt
-v2rt.egg-info/dependency_links.txt
-v2rt.egg-info/requires.txt
-v2rt.egg-info/top_level.txt
