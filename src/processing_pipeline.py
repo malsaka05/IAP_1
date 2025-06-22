@@ -29,7 +29,7 @@ class ProcessingPipeline:
     
     def __init__(self, 
                  use_lightrag_primary: bool = True,
-                 llm_model: str = "gemma2:27b",
+                 llm_model: str = "gemma3:27b",
                  working_dir: Optional[str] = None):
         
         self.config = get_config()
@@ -461,7 +461,7 @@ class ProcessingPipeline:
 
 
 # Factory functions for easy pipeline creation
-def create_lightrag_pipeline(llm_model: str = "gemma2:27b", 
+def create_lightrag_pipeline(llm_model: str = "gemma3:27b", 
                            working_dir: Optional[str] = None) -> ProcessingPipeline:
     """Create a pipeline with LightRAG as primary engine"""
     return ProcessingPipeline(
@@ -476,7 +476,7 @@ def create_traditional_pipeline() -> ProcessingPipeline:
     return ProcessingPipeline(use_lightrag_primary=False)
 
 
-def create_hybrid_pipeline(llm_model: str = "gemma2:27b", 
+def create_hybrid_pipeline(llm_model: str = "gemma3:27b", 
                          working_dir: Optional[str] = None) -> ProcessingPipeline:
     """Create a pipeline with both LightRAG and traditional components"""
     return ProcessingPipeline(
@@ -488,7 +488,7 @@ def create_hybrid_pipeline(llm_model: str = "gemma2:27b",
 
 # Utility functions for easy access
 async def process_document_with_lightrag(file_path: str, 
-                                       llm_model: str = "gemma2:27b",
+                                       llm_model: str = "gemma3:27b",
                                        working_dir: Optional[str] = None) -> Dict[str, Any]:
     """Process a single document using LightRAG"""
     pipeline = create_lightrag_pipeline(llm_model, working_dir)
@@ -496,7 +496,7 @@ async def process_document_with_lightrag(file_path: str,
 
 
 async def process_documents_batch_lightrag(file_paths: List[str], 
-                                         llm_model: str = "gemma2:27b",
+                                         llm_model: str = "gemma3:27b",
                                          working_dir: Optional[str] = None) -> List[Dict[str, Any]]:
     """Process multiple documents using LightRAG"""
     pipeline = create_lightrag_pipeline(llm_model, working_dir)
@@ -504,7 +504,7 @@ async def process_documents_batch_lightrag(file_paths: List[str],
 
 
 async def process_directory_with_lightrag(directory_path: str, 
-                                        llm_model: str = "gemma2:27b",
+                                        llm_model: str = "gemma3:27b",
                                         working_dir: Optional[str] = None,
                                         recursive: bool = True) -> List[Dict[str, Any]]:
     """Process all documents in a directory using LightRAG"""
@@ -514,7 +514,7 @@ async def process_directory_with_lightrag(directory_path: str,
 
 async def query_with_lightrag(query: str,
                             mode: str = "hybrid",
-                            llm_model: str = "gemma2:27b",
+                            llm_model: str = "gemma3:27b",
                             working_dir: Optional[str] = None) -> Dict[str, Any]:
     """Query the knowledge base using LightRAG"""
     pipeline = create_lightrag_pipeline(llm_model, working_dir)

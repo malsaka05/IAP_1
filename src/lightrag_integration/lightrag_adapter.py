@@ -25,7 +25,7 @@ class LightRAGAdapter:
     
     def __init__(self, 
                  working_dir: Optional[str] = None,
-                 llm_model: str = "gpt-4o-mini",
+                 llm_model: str = "gemma3:27b",
                  use_legacy_components: bool = True):
         
         self.config = get_config()
@@ -499,7 +499,7 @@ async def quick_lightrag_setup(documents: List[Document],
 
 
 def create_forensic_lightrag_adapter(working_dir: Optional[str] = None,
-                                   llm_model: str = "gpt-4o-mini",
+                                   llm_model: str = "gemma3:27b",
                                    include_legacy: bool = True) -> LightRAGAdapter:
     """Create a LightRAG adapter optimized for forensic psychiatry"""
     
