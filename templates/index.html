@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-brain text-primary me-2"></i>
+                    Medical Research Assistant
+                </h1>
+                <p class="card-text">Powered by BioBERT embeddings and PubMed research</p>
+                <div class="badge bg-success fs-6">
+                    <i class="fas fa-database me-1"></i>
+                    {{ document_count }} medical documents indexed
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Add PubMed Articles -->
+    <div class="col-md-6 mb-4">
+        <div class="card feature-card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-plus-circle me-2"></i>Add Medical Topics</h5>
+            </div>
+            <div class="card-body">
+                <form id="addPubmedForm">
+                    <div class="mb-3">
+                        <label for="pubmedQuery" class="form-label">Medical Topic</label>
+                        <input type="text" class="form-control" id="pubmedQuery" 
+                               placeholder="e.g., diabetes treatment, cancer immunotherapy">
+                    </div>
+                    <div class="mb-3">
+                        <label for="maxResults" class="form-label">Number of Articles</label>
+                        <select class="form-select" id="maxResults">
+                            <option value="3">3 articles</option>
+                            <option value="5" selected>5 articles</option>
+                            <option value="10">10 articles</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search me-1"></i>Fetch from PubMed
+                    </button>
+                </form>
+                <div id="addPubmedResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medical Chatbot -->
+    <div class="col-md-6 mb-4">
+        <div class="card feature-card h-100">
+            <div class="card-header bg-success text-white">
+                <h5><i class="fas fa-robot me-2"></i>Medical Chatbot</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="chatLanguage" class="form-label">Language</label>
+                    <select class="form-select" id="chatLanguage">
+                        <option value="english">English</option>
+                        <option value="portuguese">Portuguese</option>
+                    </select>
+                </div>
+                <div class="chat-container border rounded p-3 mb-3" id="chatContainer">
+                    <div class="text-muted text-center">Start a conversation about medical topics...</div>
+                </div>
+                <form id="chatForm">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="chatMessage" 
+                               placeholder="Ask about medical conditions, treatments...">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Search Medical Knowledge -->
+    <div class="col-md-12 mb-4">
+        <div class="card feature-card">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-search me-2"></i>Search Medical Knowledge</h5>
+            </div>
+            <div class="card-body">
+                <form id="searchForm">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="searchQuery" 
+                                   placeholder="Search for medical information...">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select" id="searchLanguage">
+                                <option value="english">English</option>
+                                <option value="portuguese">Portuguese</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-info w-100">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <div id="searchResults" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add PubMed Articles
+document.getElementById('addPubmedForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const query = document.getElementById('pubmedQuery').value;
+    const maxResults = document.getElementById('maxResults').value;
+    const resultDiv = document.getElementById('addPubmedResult');
+    
+    resultDiv.innerHTML = '<div class="alert alert-info">Fetching articles from PubMed...</div>';
+    
+    try {
+        const response = await fetch('/add_pubmed', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query, max_results: parseInt(maxResults)})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    ${data.message}<br>
+                    <strong>Articles added:</strong> ${data.articles_added}<br>
+                    <strong>Total documents:</strong> ${data.total_documents}
+                </div>
+            `;
+            document.getElementById('pubmedQuery').value = '';
+        } else {
+            resultDiv.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+});
+
+// Medical Chatbot
+document.getElementById('chatForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const message = document.getElementById('chatMessage').value;
+    const language = document.getElementById('chatLanguage').value;
+    const container = document.getElementById('chatContainer');
+    
+    if (!message.trim()) return;
+    
+    // Add user message
+    container.innerHTML += `
+        <div class="d-flex justify-content-end mb-2">
+            <div class="bg-primary text-white p-2 rounded" style="max-width: 70%;">
+                ${message}
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('chatMessage').value = '';
+    
+    // Add loading indicator
+    container.innerHTML += `
+        <div class="d-flex justify-content-start mb-2">
+            <div class="bg-light p-2 rounded" style="max-width: 70%;">
+                <i class="fas fa-spinner fa-spin me-2"></i>Thinking...
+            </div>
+        </div>
+    `;
+    
+    container.scrollTop = container.scrollHeight;
+    
+    try {
+        const response = await fetch('/chatbot', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message, language})
+        });
+        
+        const data = await response.json();
+        
+        // Remove loading indicator
+        container.removeChild(container.lastChild);
+        
+        if (data.success) {
+            container.innerHTML += `
+                <div class="d-flex justify-content-start mb-2">
+                    <div class="bg-light p-2 rounded" style="max-width: 70%;">
+                        ${data.response.replace(/\n/g, '<br>')}
+                        <hr class="my-2">
+                        <small class="text-muted">
+                            <i class="fas fa-link me-1"></i>
+                            <a href="${data.sources[0].pubmed_url}" target="_blank">
+                                View on PubMed (PMID: ${data.sources[0].pmid})
+                            </a>
+                        </small>
+                    </div>
+                </div>
+            `;
+        } else {
+            container.innerHTML += `
+                <div class="d-flex justify-content-start mb-2">
+                    <div class="bg-warning p-2 rounded" style="max-width: 70%;">
+                        ${data.message}
+                    </div>
+                </div>
+            `;
+        }
+    } catch (error) {
+        container.removeChild(container.lastChild);
+        container.innerHTML += `
+            <div class="d-flex justify-content-start mb-2">
+                <div class="bg-danger text-white p-2 rounded" style="max-width: 70%;">
+                    Error: ${error.message}
+                </div>
+            </div>
+        `;
+    }
+    
+    container.scrollTop = container.scrollHeight;
+});
+
+// Search Medical Knowledge
+document.getElementById('searchForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const query = document.getElementById('searchQuery').value;
+    const language = document.getElementById('searchLanguage').value;
+    const resultsDiv = document.getElementById('searchResults');
+    
+    if (!query.trim()) return;
+    
+    resultsDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin fa-2x"></i></div>';
+    
+    try {
+        const response = await fetch('/query', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query, language, n_results: 5})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            let html = `<h5>Found ${data.total_found} relevant documents:</h5>`;
+            
+            data.results.forEach((result, index) => {
+                html += `
+                    <div class="card result-card mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">Result ${index + 1}</h6>
+                            <p class="card-text">${result.document.substring(0, 300)}...</p>
+                            <div class="citation">
+                                <strong>Citation:</strong> ${result.citation.citation_text}<br>
+                                <a href="${result.citation.pubmed_url}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-external-link-alt me-1"></i>View on PubMed
+                                </a>
+                            </div>
+                            <small class="text-muted">Relevance score: ${(1 - result.distance/100).toFixed(2)}</small>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        } else {
+            resultsDiv.innerHTML = `<div class="alert alert-warning">${data.message}</div>`;
+        }
+    } catch (error) {
+        resultsDiv.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+});
+</script>
+{% endblock %}

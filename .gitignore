@@ -84,6 +84,9 @@ models/
 *.h5
 *.pkl
 *.pickle
+*.ckpt
+*.hdf5
+checkpoints/
 
 # Ollama models (downloaded separately)
 ollama_models/
@@ -109,6 +112,39 @@ mlflow_tracking/
 
 # Weights & Biases
 wandb/
+
+# ChromaDB data
+chroma_db/
+*.chroma
+
+# ===================================================================
+# AUDIO/VIDEO FILES AND PROCESSING
+# ===================================================================
+
+# Large video files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.ts
+*.wmv
+*.flv
+*.webm
+
+# Audio files
+*.wav
+*.mp3
+*.flac
+*.aac
+*.ogg
+
+# Large data directories for audio/video
+Data/videos/
+Data/audio/
+Data/models/
+
+# VM diarization output
+Script and Output for VM diarization/
 
 # ===================================================================
 # LOGS AND TEMPORARY FILES
@@ -141,6 +177,7 @@ __pycache__/
 
 # Virtual environments
 venv/
+venv311/
 env/
 ENV/
 lightrag_env/
@@ -217,6 +254,20 @@ docs/_build/
 .pybuilder/
 target/
 
+# PyTorch and ML libraries (large files)
+*.dll
+*.lib
+*.pyd
+
+# Data files
+*.csv
+*.json
+*.xml
+*.txt
+*.pdf
+*.doc
+*.docx
+
 # Jupyter Notebook
 .ipynb_checkpoints
 
@@ -227,21 +278,21 @@ ipython_config.py
 # pyenv
 #   For a library or package, you might want to ignore these files since the code is
 #   intended to run in multiple environments; otherwise, check them in:
-# .python-version
+.python-version
 
 # pipenv
 #   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
 #   However, in case of collaboration, if having platform-specific dependencies or dependencies
 #   having no cross-platform support, pipenv may install dependencies that don't work, or not
 #   install all needed dependencies.
-#Pipfile.lock
+Pipfile.lock
 
 # poetry
 #   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
 #   This is especially recommended for binary packages to ensure reproducibility, and is more
 #   commonly ignored for libraries.
 #   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
-#poetry.lock
+poetry.lock
 
 # pdm
 #   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
