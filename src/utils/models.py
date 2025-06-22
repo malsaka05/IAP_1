@@ -26,7 +26,7 @@ class EntityType(str, Enum):
     """Entity types for knowledge graph"""
     PERSON = "Person"
     CRIME = "Crime"
-    LEGAL_PROCEDING = "LegalProceeding"
+    LEGAL_PROCEEDING = "LegalProceeding"
     MEDICAL_CONSULTATION = "MedicalConsultation"
     DIAGNOSIS = "Diagnosis"
     MEDICATION = "Medication"
