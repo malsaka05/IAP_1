@@ -1,0 +1,299 @@
+# Forensic Psychiatry RAG System Configuration
+# All components configured for local deployment
+
+# Data Protection Settings
+security:
+  encryption_enabled: true
+  encryption_key_path: "./config/encryption_key.key"
+  data_retention_days: 2555  # 7 years for medical records
+  audit_logging: true
+  access_control: true
+
+# LightRAG Configuration (Primary RAG Engine)
+lightrag:
+  enabled: true
+  working_dir: "./data/lightrag"
+  
+  # Local LLM Configuration (Ollama)
+  llm:
+    provider: "ollama"
+    model: "gemma3:27b"
+    host: "http://localhost:11434"
+    timeout: 300
+    max_tokens: 32768
+    temperature: 0.1
+    context_window: 32768
+    
+  # Local Embedding Configuration  
+  embedding:
+    provider: "ollama"
+    model: "nomic-embed-text"
+    host: "http://localhost:11434"
+    dimension: 768
+    
+  # Portuguese Optimization
+  portuguese_optimization:
+    enabled: true
+    entity_types:
+      - "PESSOA"       # Person
+      - "CONDIÇÃO"     # Medical Condition  
+      - "MEDICAÇÃO"    # Medication
+      - "CRIME"        # Crime
+      - "INSTITUIÇÃO"  # Institution
+      - "PROCEDIMENTO" # Procedure
+      
+  # Graph Configuration
+  graph:
+    chunk_token_size: 1200
+    chunk_overlap_token_size: 100
+    max_async: 4
+    enable_llm_cache: true
+    enable_entity_cache: true
+    
+  # Query Modes
+  query_modes:
+    default: "hybrid"
+    available: ["naive", "local", "global", "hybrid"]
+    
+# Ollama Configuration
+ollama:
+  host: "http://localhost:11434"
+  timeout: 300
+  
+  # Primary models for forensic psychiatry
+  models:
+    llm: "gemma3:27b"         # Primary language model
+    embedding: "nomic-embed-text:latest"  # Embedding model
+    backup_llm: "gemma3:4b"   # Fallback for lighter tasks
+    
+  # Model-specific settings
+  model_config:
+    gemma3_27b:
+      temperature: 0.1
+      top_p: 0.9
+      top_k: 40
+      repeat_penalty: 1.1
+      context_length: 32768
+      
+    nomic_embed_text:
+      dimension: 768
+      max_sequence_length: 8192
+
+# Legacy RAG Configuration (Fallback)
+legacy_rag:
+  enabled: true  # Keep as fallback for comparison
+  use_as_primary: false  # LightRAG is primary
+  
+# Database Configuration
+databases:
+  # Neo4j Knowledge Graph (local)
+  neo4j:
+    uri: "bolt://localhost:7687"
+    user: "neo4j"
+    password: "forensic_rag_password"
+    database: "forensic_psychiatry"
+    encrypted: true
+    
+  # ChromaDB Vector Database (local)
+  chromadb:
+    persist_directory: "./data/embeddings/chromadb"
+    anonymized_telemetry: false
+    allow_reset: false
+
+# Embedding Models
+embeddings:
+  # Primary: Ollama embeddings via LightRAG
+  primary:
+    provider: "ollama"
+    model: "nomic-embed-text"
+    
+  # Fallback: Local models
+  biobert:
+    model_name: "neuralmind/bert-base-portuguese-cased"
+    max_length: 512
+    batch_size: 16
+    device: "auto"  # Will use GPU if available, CPU otherwise
+    
+  # Sentence transformers for semantic similarity
+  sentence_transformer:
+    model_name: "distiluse-base-multilingual-cased"
+    max_length: 256
+    batch_size: 32
+
+# Knowledge Graph Schema
+knowledge_graph:
+  # Entity types for forensic psychiatry domain
+  entities:
+    - Person
+    - Crime
+    - LegalProceeding
+    - MedicalConsultation
+    - Diagnosis
+    - Medication
+    - Institution
+    - Document
+    
+  # Relationship types
+  relationships:
+    - COMMITTED_BY
+    - PRESCRIBED_TO
+    - DIAGNOSED_WITH
+    - CONSULTED_BY
+    - DOCUMENTED_IN
+    - RELATED_TO
+    - WORKED_AT
+    - INVOLVED_IN
+
+# Document Processing
+document_processing:
+  supported_formats:
+    - pdf
+    - docx
+    - txt
+    - json
+    - xlsx
+    
+  text_cleaning:
+    remove_special_chars: true
+    normalize_whitespace: true
+    remove_numbers: false
+    lowercase: false  # Keep case for proper nouns
+    
+  # Portuguese-specific processing
+  portuguese:
+    language_code: "pt-BR"
+    remove_accents: false
+    normalize_unicode: true
+
+# Entity Extraction
+entity_extraction:
+  # Named Entity Recognition for Portuguese
+  ner_model: "pt_core_news_lg"
+  
+  # Custom entity patterns for legal/medical terms
+  custom_patterns:
+    legal_terms:
+      - "processo"
+      - "sentença"
+      - "acusação"
+      - "defesa"
+      - "tribunal"
+      - "juiz"
+      - "advogado"
+      
+    medical_terms:
+      - "diagnóstico"
+      - "tratamento"
+      - "medicação"
+      - "sintoma"
+      - "psiquiatra"
+      - "psicólogo"
+      - "consulta"
+
+# Vector Database Collections
+chromadb_collections:
+  legal_documents:
+    name: "legal_documents"
+    description: "Legal records and court documents"
+    metadata_schema:
+      document_type: "str"
+      date: "str"
+      source: "str"
+      person_id: "str"
+      
+  consultation_transcripts:
+    name: "consultation_transcripts"
+    description: "Psychiatric consultation transcripts"
+    metadata_schema:
+      consultation_date: "str"
+      psychiatrist: "str"
+      patient: "str"
+      duration: "int"
+      
+  medical_records:
+    name: "medical_records"
+    description: "Medical and psychiatric records"
+    metadata_schema:
+      record_type: "str"
+      date: "str"
+      institution: "str"
+      patient_id: "str"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} | {message}"
+  file_path: "./logs/forensic_rag.log"
+  max_file_size: "10MB"
+  retention: "30 days"
+
+# Performance Settings
+performance:
+  max_workers: 4
+  chunk_size: 1000  # Optimal chunk size for RAG/LLM processing
+  min_chunk_size: 250  # 25% of max chunk size
+  batch_size: 32
+  cache_enabled: true
+  cache_dir: "./data/cache"
+
+# Data Validation
+validation:
+  required_fields:
+    - document_type
+    - source
+    - date
+    - content
+    
+  content_validation:
+    min_length: 10
+    max_length: 100000
+    allowed_languages: ["pt-BR", "pt"]
+
+# Chunking configuration  
+chunking:
+  chunk_size: 1000
+  min_chunk_size: 250
+  overlap_size: 200
+  chunk_by_sentences: true
+  respect_document_boundaries: true
+
+# Hybrid GraphRAG configuration
+hybrid_rag:
+  # Primary engine selection
+  primary_engine: "lightrag"  # Use LightRAG by default
+  fallback_engine: "traditional"
+  
+  # Vector retrieval settings
+  vector_retrieval_multiplier: 2.0
+  similarity_threshold: 0.6
+  
+  # Knowledge graph filtering
+  entity_overlap_threshold: 0.3
+  max_graph_expansion: 3
+
+# System Integration
+integration:
+  # Default pipeline mode
+  default_mode: "lightrag_primary"
+  
+  # Available modes:
+  # - lightrag_only: Use only LightRAG
+  # - lightrag_primary: LightRAG with legacy fallback  
+  # - hybrid_comparison: Compare both systems
+  # - legacy_only: Traditional RAG only (for testing)
+  modes:
+    lightrag_only:
+      enabled: true
+      description: "Pure LightRAG with Ollama"
+      
+    lightrag_primary:
+      enabled: true
+      description: "LightRAG primary with legacy fallback"
+      
+    hybrid_comparison:
+      enabled: true  
+      description: "Compare LightRAG vs traditional RAG"
+      
+    legacy_only:
+      enabled: false
+      description: "Traditional RAG only" 

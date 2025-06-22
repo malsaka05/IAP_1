@@ -1,0 +1,548 @@
+# Brazilian Portuguese Forensic Psychiatry RAG System - .gitignore
+
+# ===================================================================
+# SENSITIVE DATA - NEVER COMMIT
+# ===================================================================
+
+# Encryption keys and certificates
+config/encryption_key.key
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# API keys and credentials
+.env
+.env.local
+.env.production
+.env.staging
+*.env
+api_keys.json
+credentials.json
+secrets.yaml
+secrets.json
+
+# Database credentials and connection strings
+database.conf
+db_config.json
+connection_strings.txt
+
+# OAuth tokens and session data
+tokens/
+sessions/
+auth/
+
+# ===================================================================
+# PATIENT DATA AND DOCUMENTS - PRIVACY PROTECTION
+# ===================================================================
+
+# Patient documents and medical records
+data/documents/
+data/raw/
+data/processed/
+data/medical_records/
+data/legal_documents/
+data/consultation_transcripts/
+
+# Test data with real patient information
+test_data/real/
+sample_data/real/
+examples/real/
+
+# Backups containing sensitive data
+*.backup
+*.bak
+backup/
+backups/
+
+# ===================================================================
+# LARGE MODEL FILES AND DATABASES
+# ===================================================================
+
+# LightRAG knowledge graph storage
+data/lightrag/
+lightrag_storage/
+knowledge_graph/
+
+# Vector databases
+data/embeddings/
+data/chromadb/
+data/qdrant/
+data/faiss/
+data/pinecone/
+*.index
+*.faiss
+
+# Model files and weights
+models/
+*.bin
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.h5
+*.pkl
+*.pickle
+
+# Ollama models (downloaded separately)
+ollama_models/
+.ollama/
+
+# Hugging Face cache
+.cache/huggingface/
+transformers_cache/
+
+# PyTorch model checkpoints
+checkpoints/
+*.ckpt
+*.checkpoint
+
+# TensorFlow saved models
+saved_models/
+*.pb
+*.tflite
+
+# MLflow tracking
+mlruns/
+mlflow_tracking/
+
+# Weights & Biases
+wandb/
+
+# ===================================================================
+# LOGS AND TEMPORARY FILES
+# ===================================================================
+
+# Log files
+logs/
+*.log
+*.log.*
+log_*.txt
+
+# Temporary files
+temp/
+tmp/
+temporary/
+*.tmp
+*.temp
+
+# Cache directories
+cache/
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ===================================================================
+# PYTHON ENVIRONMENT AND DEPENDENCIES
+# ===================================================================
+
+# Virtual environments
+venv/
+env/
+ENV/
+lightrag_env/
+.venv/
+.env/
+
+# Python compiled files
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+#poetry.lock
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#pdm.lock
+#   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
+#   in version control.
+#   https://pdm.fming.dev/#use-with-ide
+.pdm.toml
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# ===================================================================
+# GPU AND CUDA FILES
+# ===================================================================
+
+# CUDA cache
+.nv/
+*.cubin
+*.fatbin
+*.ptx
+
+# GPU memory dumps
+gpu_memory_dump*
+cuda_memory_dump*
+
+# NVIDIA profiler
+*.nvprof
+*.nvvp
+*.prof
+
+# ===================================================================
+# SYSTEM AND IDE FILES
+# ===================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.metadata
+.classpath
+.c9/
+*.launch
+.settings/
+.sublime-project
+.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*.swn
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ===================================================================
+# CONFIGURATION AND RUNTIME
+# ===================================================================
+
+# Local configuration overrides
+config/config.local.yaml
+config/local_config.yaml
+local_settings.py
+settings_local.py
+
+# Runtime configuration
+runtime_config.json
+.env.runtime
+
+# Process IDs
+*.pid
+
+# ===================================================================
+# DOCUMENTATION BUILD ARTIFACTS
+# ===================================================================
+
+# Sphinx documentation
+docs/_build/
+docs/build/
+
+# MkDocs
+site/
+
+# ===================================================================
+# PERFORMANCE AND MONITORING
+# ===================================================================
+
+# Performance profiling
+*.prof
+*.profile
+profiling/
+
+# Monitoring data
+metrics/
+monitoring/
+
+# ===================================================================
+# TESTING AND DEVELOPMENT
+# ===================================================================
+
+# Test outputs
+test_outputs/
+test_results/
+testing/
+
+# Development artifacts
+dev/
+development/
+sandbox/
+
+# Temporary test files
+test_document.txt
+test_*.txt
+sample_*.pdf
+example_*.docx
+
+# ===================================================================
+# VERSION CONTROL
+# ===================================================================
+
+# Git
+.git/
+*.patch
+*.diff
+
+# SVN
+.svn/
+
+# Mercurial
+.hg/
+.hgignore
+
+# ===================================================================
+# PACKAGE MANAGERS AND BUILD TOOLS
+# ===================================================================
+
+# npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Yarn
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Poetry
+poetry.lock
+
+# Pipenv
+Pipfile.lock
+
+# ===================================================================
+# SECURITY SCANNING
+# ===================================================================
+
+# Security scan results
+security_scan_results/
+vulnerability_reports/
+*.sarif
+
+# ===================================================================
+# DEPLOYMENT
+# ===================================================================
+
+# Docker
+.dockerignore
+Dockerfile.local
+docker-compose.override.yml
+
+# Kubernetes
+*.kubeconfig
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# ===================================================================
+# CUSTOM PROJECT EXCLUSIONS
+# ===================================================================
+
+# Working LightRAG demo (contains test outputs)
+working_lightrag_demo.py
+
+# Integration test results
+integration_test_results/
+
+# Activation scripts (environment-specific)
+activate_lightrag.bat
+activate_*.bat
+activate_*.sh
+
+# Custom data directories
+my_data/
+user_data/
+custom_documents/
+
+# Export files
+exports/
+exported_data/
+knowledge_export/
+
+# Backup configurations
+config_backup/
+*.config.backup
