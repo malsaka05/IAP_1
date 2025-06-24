@@ -6,6 +6,44 @@ sentence-transformers>=2.2.0
 # LightRAG - GraphRAG engine (from official HKUDS repository)
 lightrag-hku @ git+https://github.com/HKUDS/LightRAG.git
 
+# ===================================================================
+# AUDIO TRANSCRIPTION AND DIARIZATION - NEW FEATURES
+# ===================================================================
+
+# OpenAI Whisper for audio transcription - SUCCESSFULLY INSTALLED
+# Install with: pip install git+https://github.com/openai/whisper.git
+# openai-whisper (installed from GitHub)
+
+# PyAnnote Audio for speaker diarization - REQUIRES MANUAL INSTALLATION
+# Note: May require Visual Studio Build Tools on Windows
+# Try: pip install pyannote.audio (if build errors occur, skip for now)
+# pyannote.audio>=3.1.0
+
+# Audio processing dependencies - SUCCESSFULLY INSTALLED
+torchaudio>=2.0.0
+
+# ===================================================================
+# MEDICAL/BIOMEDICAL PROCESSING - NEW FEATURES  
+# ===================================================================
+
+# Medical text embeddings (BioBERT)
+# Note: Uses transformers AutoModel with "dmis-lab/biobert-base-cased-v1.1"
+
+# Web interface for medical applications
+Flask>=2.3.0
+Werkzeug>=2.3.0
+
+# PubMed and research database integration
+# Bio>=1.83  # This package doesn't exist in the required version
+biopython>=1.81
+
+# HTTP requests for API integration
+requests>=2.31.0
+httpx>=0.24.0
+
+# XML processing for PubMed data
+lxml>=4.9.0
+
 # Document processing
 PyPDF2>=3.0.0
 python-docx>=0.8.11

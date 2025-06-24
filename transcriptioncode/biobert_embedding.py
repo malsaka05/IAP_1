@@ -139,6 +139,9 @@ def biobert_embedding_function(texts: List[str]) -> List[List[float]]:
     embedder = get_biobert_embedder()
     return embedder.embed_texts(texts)
 
+# Add embedding dimension attribute for LightRAG compatibility
+biobert_embedding_function.embedding_dim = 768  # BioBERT base model has 768 dimensions
+
 # Alternative models you can use:
 BIOBERT_MODELS = {
     "dmis-lab/biobert-base-cased-v1.1": "Base BioBERT model (recommended)",
@@ -166,6 +169,9 @@ def create_biobert_embedding_function(model_name: str = "dmis-lab/biobert-base-c
     
     def embedding_function(texts: List[str]) -> List[List[float]]:
         return embedder.embed_texts(texts)
+    
+    # Add embedding dimension attribute for LightRAG compatibility
+    embedding_function.embedding_dim = 768  # BioBERT models have 768 dimensions
     
     return embedding_function
 

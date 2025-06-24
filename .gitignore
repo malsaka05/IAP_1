@@ -424,6 +424,25 @@ $RECYCLE.BIN/
 .sublime-project
 .sublime-workspace
 
+# Cursor IDE
+.cursor/
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+
+# VS Code workspace files
+*.code-workspace
+
+# JetBrains IDEs
+.idea/
+*.iml
+out/
+
+# Atom
+.atom/
+
 # Vim
 *.swp
 *.swo
@@ -500,6 +519,37 @@ test_document.txt
 test_*.txt
 sample_*.pdf
 example_*.docx
+
+# Debug and experimental test files
+test_debug_*.py
+test_experimental_*.py
+test_single_*.py
+test_simple_*.py
+test_temp_*.py
+
+# Test cache directories
+test_lightrag_cache/
+test_cache/
+temp_test_*/
+lightrag_test_*/
+
+# Test data directories
+test_data/
+sample_data/
+test_documents/
+test_videos/
+test_audio/
+
+# Test result files
+*_test_results.json
+test_results_*.json
+*_debug_output.txt
+debug_*.log
+
+# Temporary test transcription outputs
+data/test_transcription_output/
+test_transcription_*/
+temp_audio/
 
 # ===================================================================
 # VERSION CONTROL
@@ -597,3 +647,41 @@ knowledge_export/
 # Backup configurations
 config_backup/
 *.config.backup
+
+# ===================================================================
+# FORENSIC SYSTEM SPECIFIC
+# ===================================================================
+
+# Patient session data (LGPD compliance)
+patient_sessions/
+encrypted_sessions/
+session_*.enc
+
+# Transcription pipeline outputs
+transcription_output/
+diarization_output/
+alignment_output/
+*.rttm
+*_diarization.rttm
+*_aligned.txt
+*_speakers.txt
+
+# HCR-20 and assessment reports
+hcr20_reports/
+assessment_reports/
+risk_assessments/
+final_reports/
+
+# Temporary working directories for patients
+temp_patient_*/
+patient_temp_*/
+session_temp_*/
+
+# Forensic pipeline cache
+forensic_cache/
+pipeline_cache/
+rag_cache/
+
+# Medical knowledge graphs
+medical_kg/
+forensic_kg/

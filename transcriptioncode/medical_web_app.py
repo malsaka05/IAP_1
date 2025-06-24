@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, jsonify, session
-from pubmed_to_rag import PubMedToRAG
+from transcriptioncode.pubmed_to_rag import PubMedToRAG
 from custom_medical_rag import CustomMedicalRAG
 import logging
 import json

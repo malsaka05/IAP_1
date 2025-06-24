@@ -1,0 +1,8 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+ensure that project does not use external modules through api calls.
+ensure that all modules are open source
+the end user of this project will always be using brazilian portuguese

@@ -1,5 +1,5 @@
 import asyncio
-from lightrag.lightrag import LightRAG
+from lightrag import LightRAG
 from biobert_embedding import biobert_embedding_function, create_biobert_embedding_function
 import logging
 
@@ -14,13 +14,12 @@ async def main():
     
     print("🚀 Setting up Medical RAG with BioBERT...")
     
-    # Option 1: Use the default BioBERT embedding function
+    # Use BioBERT embedding function - REQUIRED in current LightRAG version
     rag = LightRAG(
         working_dir="./medical_rag_cache",
         embedding_func=biobert_embedding_function,
         chunk_token_size=512,  # Smaller chunks for medical text
         chunk_overlap_token_size=50,
-        top_k=10,  # Retrieve top 10 most relevant chunks
         enable_llm_cache=True
     )
     
@@ -77,7 +76,7 @@ async def main():
     print("📚 Inserting medical documents...")
     
     # Insert documents into the RAG system
-    await rag.insert(medical_documents)
+    await rag.ainsert(medical_documents)
     
     print("✅ Documents inserted successfully!")
     
@@ -97,7 +96,7 @@ async def main():
         
         try:
             # Perform the query
-            response = await rag.query(query)
+            response = await rag.aquery(query)
             print(f"Response: {response}")
             
         except Exception as e:
@@ -107,20 +106,13 @@ async def main():
     
     # Example of how to add more documents later
     print("\n📝 To add more documents later:")
-    print("await rag.insert(['New medical document text here'])")
+    print("await rag.ainsert(['New medical document text here'])")
     
     # Example of how to query with specific parameters
-    print("\n🔧 To query with custom parameters:")
+    print("\n🔧 To query the system:")
     print("""
-    from lightrag.lightrag import QueryParam
-    
-    custom_param = QueryParam(
-        mode='global',
-        top_k=5,
-        max_token_for_text_unit=2000
-    )
-    
-    response = await rag.query('Your medical question here', param=custom_param)
+    response = await rag.aquery('Your medical question here')
+    print(response)
     """)
 
 if __name__ == "__main__":
