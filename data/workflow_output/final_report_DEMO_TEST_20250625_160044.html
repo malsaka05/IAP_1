@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório Final - Avaliação HCR-20</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        .header { background-color: #f4f4f4; padding: 20px; border-radius: 5px; }
+        .section { margin: 30px 0; }
+        .hcr20-item { background-color: #f9f9f9; margin: 10px 0; padding: 15px; border-left: 4px solid #007cba; }
+        .evidence-link { color: #007cba; text-decoration: none; font-weight: bold; }
+        .evidence-link:hover { text-decoration: underline; }
+        .risk-high { color: #d32f2f; }
+        .risk-moderate { color: #f57c00; }
+        .risk-low { color: #388e3c; }
+        .assessment-yes { background-color: #ffebee; }
+        .assessment-no { background-color: #e8f5e8; }
+        .assessment-maybe { background-color: #fff3e0; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>RELATÓRIO FINAL - AVALIAÇÃO FORENSE HCR-20</h1>
+        <p><strong>Paciente:</strong> Eduardo Silva Santos</p>
+        <p><strong>Data da Avaliação:</strong> 25/06/2025 16:00</p>
+        <p><strong>Sessão:</strong> DEMO_TEST_20250625_160044</p>
+        <p><strong>Sistema:</strong> V2RT 0.2 - Relatório Automatizado</p>
+    </div>
+    
+    <div class="section">
+        <h2>RESUMO EXECUTIVO</h2>
+        <p>Paciente Eduardo Silva Santos com F20.0 - Esquizofrenia Paranoide em acompanhamento regular.</p>
+    </div>
+    
+    <div class="section">
+        <h2>AVALIAÇÃO HCR-20</h2>
+        <h3>Risco Geral: <span class="risk-moderate">MODERATE</span></h3>
+        
+        <h4>Itens Históricos (H)</h4>
+        <table>
+            <tr><th>Item</th><th>Descrição</th><th>Avaliação</th><th>Justificativa</th><th>Evidências</th></tr>
+        
+            <tr class="assessment-yes">
+                <td>H1</td>
+                <td>Violência prévia</td>
+                <td><strong>YES</strong></td>
+                <td>Histórico de 1 episódio(s) de violência documentado(s)</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_0" class="evidence-link">[2]</a> <a href="#evidence_transcript_violence_history_88" class="evidence-link">[3]</a></td>
+            </tr>
+            
+            <tr class="assessment-no">
+                <td>H2</td>
+                <td>Idade no primeiro incidente violento</td>
+                <td><strong>NO</strong></td>
+                <td>Primeiro incidente violento aos 34 anos</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_0" class="evidence-link">[2]</a> <a href="#evidence_transcript_violence_history_88" class="evidence-link">[3]</a></td>
+            </tr>
+            
+            <tr class="assessment-yes">
+                <td>H3</td>
+                <td>Instabilidade de relacionamentos</td>
+                <td><strong>YES</strong></td>
+                <td>Status atual: União estável (separado). Histórico de instabilidade conjugal.</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-yes">
+                <td>H4</td>
+                <td>Problemas de emprego</td>
+                <td><strong>YES</strong></td>
+                <td>Situação laboral: Motorista de ônibus (afastado). Afastamento por doença mental.</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-yes">
+                <td>H5</td>
+                <td>Problemas com uso de substâncias</td>
+                <td><strong>YES</strong></td>
+                <td>Diagnósticos de dependência: 3. Uso atual confirmado na consulta.</td>
+                <td><a href="#evidence_risk_factor_1" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_2" class="evidence-link">[2]</a> <a href="#evidence_transcript_substance_use_234" class="evidence-link">[3]</a></td>
+            </tr>
+            
+            <tr class="assessment-yes">
+                <td>H6</td>
+                <td>Doença mental maior</td>
+                <td><strong>YES</strong></td>
+                <td>Diagnóstico principal: F20.0 - Esquizofrenia Paranoide</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_5" class="evidence-link">[2]</a></td>
+            </tr>
+            
+            <tr class="assessment-omit">
+                <td>H7</td>
+                <td>Psicopatia</td>
+                <td><strong>OMIT</strong></td>
+                <td>Avaliação específica de psicopatia não realizada nesta consulta</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-maybe">
+                <td>H8</td>
+                <td>Inadaptação escolar precoce</td>
+                <td><strong>MAYBE</strong></td>
+                <td>Escolaridade: Ensino Fundamental Completo. Dados insuficientes sobre adaptação escolar.</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-no">
+                <td>H9</td>
+                <td>Transtorno de personalidade</td>
+                <td><strong>NO</strong></td>
+                <td>Diagnósticos de transtorno de personalidade: 0</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-no">
+                <td>H10</td>
+                <td>Supervisão anterior falhou</td>
+                <td><strong>NO</strong></td>
+                <td>Status legal atual: Liberdade assistida com tratamento compulsório. Acompanhamento ativo.</td>
+                <td></td>
+            </tr>
+            
+        </table>
+        
+        <h4>Itens Clínicos (C)</h4>
+        <table>
+            <tr><th>Item</th><th>Descrição</th><th>Avaliação</th><th>Justificativa</th><th>Evidências</th></tr>
+        
+            <tr class="assessment-no">
+                <td>C1</td>
+                <td>Falta de insight</td>
+                <td><strong>NO</strong></td>
+                <td>Paciente demonstra insight parcial: reconhece ter 'problema na cabeça' e adere ao tratamento</td>
+                <td><a href="#evidence_transcript_violence_history_85" class="evidence-link">[1]</a> <a href="#evidence_transcript_violence_history_118" class="evidence-link">[2]</a> <a href="#evidence_transcript_substance_use_234" class="evidence-link">[3]</a></td>
+            </tr>
+            
+            <tr class="assessment-no">
+                <td>C2</td>
+                <td>Atitudes negativas</td>
+                <td><strong>NO</strong></td>
+                <td>Atitude positiva em relação ao tratamento: boa aderência medicamentosa e comparecimento regular</td>
+                <td><a href="#evidence_transcript_violence_history_85" class="evidence-link">[1]</a> <a href="#evidence_transcript_violence_history_655" class="evidence-link">[2]</a> <a href="#evidence_transcript_insight_66" class="evidence-link">[3]</a></td>
+            </tr>
+            
+            <tr class="assessment-yes">
+                <td>C3</td>
+                <td>Sintomas de doença mental maior ativa</td>
+                <td><strong>YES</strong></td>
+                <td>Sintomas psicóticos residuais: ainda escuta vozes mesmo em uso de medicação</td>
+                <td><a href="#evidence_transcript_psychotic_symptoms_82" class="evidence-link">[1]</a> <a href="#evidence_transcript_insight_136" class="evidence-link">[2]</a></td>
+            </tr>
+            
+            <tr class="assessment-maybe">
+                <td>C4</td>
+                <td>Impulsividade</td>
+                <td><strong>MAYBE</strong></td>
+                <td>Relato de nervosismo quando não toma medicação; histórico de agressão impulsiva</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-no">
+                <td>C5</td>
+                <td>Não responsivo ao tratamento</td>
+                <td><strong>NO</strong></td>
+                <td>Boa resposta ao tratamento: aderência medicamentosa e estabilização parcial dos sintomas</td>
+                <td></td>
+            </tr>
+            
+        </table>
+        
+        <h4>Itens de Manejo de Risco (R)</h4>
+        <table>
+            <tr><th>Item</th><th>Descrição</th><th>Avaliação</th><th>Justificativa</th><th>Evidências</th></tr>
+        
+            <tr class="assessment-no">
+                <td>R1</td>
+                <td>Planos sem viabilidade</td>
+                <td><strong>NO</strong></td>
+                <td>Planos realistas: expressa intenção de largar vícios para retornar ao trabalho</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-yes">
+                <td>R2</td>
+                <td>Exposição a desestabilizadores</td>
+                <td><strong>YES</strong></td>
+                <td>Exposição a fatores desestabilizadores: uso contínuo de substâncias e influência de amigos</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-no">
+                <td>R3</td>
+                <td>Falta de apoio pessoal</td>
+                <td><strong>NO</strong></td>
+                <td>Apoio familiar adequado: mãe aposentada fornece suporte habitacional e financeiro</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a> <a href="#evidence_transcript_violence_history_88" class="evidence-link">[2]</a> <a href="#evidence_transcript_violence_history_584" class="evidence-link">[3]</a></td>
+            </tr>
+            
+            <tr class="assessment-no">
+                <td>R4</td>
+                <td>Não conformidade com remediação</td>
+                <td><strong>NO</strong></td>
+                <td>Boa conformidade: aderência medicamentosa relatada e comparecimento regular ao CAPS</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-yes">
+                <td>R5</td>
+                <td>Estresse</td>
+                <td><strong>YES</strong></td>
+                <td>Fatores de estresse presentes: desemprego, dependência financeira, instabilidade habitacional</td>
+                <td></td>
+            </tr>
+            
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>CENÁRIO DE RISCO</h2>
+        <p>Cenário de risco moderado baseado nos fatores identificados na avaliação HCR-20.</p>
+    </div>
+    
+    <div class="section">
+        <h2>IMPRESSÕES CLÍNICAS</h2>
+        <p>Apresentação clínica estável com sintomas residuais.</p>
+    </div>
+    
+    <div class="section">
+        <h2>ANÁLISE DE RISCO</h2>
+        <p>Risco moderado baseado em fatores históricos e clínicos.</p>
+    </div>
+    
+    <div class="section">
+        <h2>RECOMENDAÇÕES DE MANEJO</h2>
+        <ul>
+        <li>Manutenção do tratamento antipsicótico atual</li><li>Monitoramento de fatores de risco identificados</li><li>Seguimento regular conforme protocolo institucional</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>REFERÊNCIAS DE EVIDÊNCIA</h2>
+        
+            <div id="evidence_legal_charge_0" class="hcr20-item">
+                <strong>ID:</strong> legal_charge_0<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Acusação: Lesão corporal dolosa contra ascendente - Agressão física contra a mãe em episódio psicótico<br>
+                <strong>Timestamp:</strong> 2015-03-15s<br>
+                <strong>Confiança:</strong> 1.00 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_medication_0" class="hcr20-item">
+                <strong>ID:</strong> medication_0<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Medicação: Risperidona 6mg/dia - Aderência: Boa aderência<br>
+                
+                <strong>Confiança:</strong> 1.00 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_medication_1" class="hcr20-item">
+                <strong>ID:</strong> medication_1<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Medicação: Clonazepam 2mg/dia - Aderência: Boa aderência<br>
+                
+                <strong>Confiança:</strong> 1.00 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_risk_factor_0" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_0<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Histórico de agressão a familiar<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_1" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_1<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Uso diário de cannabis<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_2" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_2<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Uso regular de álcool<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_3" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_3<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Isolamento social<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_4" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_4<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Dependência financeira<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_5" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_5<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Sintomas psicóticos persistentes (alucinações auditivas e visuais)<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_transcript_violence_history_33" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_33<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> Obrigada<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_36" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_36<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_01: Obrigado, doutora<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_85" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_85<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 6s] SPEAKER_01: E qual foi o problema com a polícia que o senhor tem que o juiz obrigou o senhor a fazer esse tratamento<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_88" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_88<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_02: Foi que eu agredi minha mãe<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_103" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_103<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_01: E essa foi a primeira vez que o senhor agrediu alguém<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_109" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_109<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 1s] SPEAKER_01: E agrediu alguém<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_118" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_118<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 0s] SPEAKER_01: E antes disso já tinha tido qualquer outro problema com a polícia<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_584" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_584<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_01: A mãe então perdoou o senhor por conta daquela agressão de 2015, foi isso<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_587" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_587<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_01: A mãe então perdoou o senhor por conta daquela agressão de 2015, foi isso<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_655" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_655<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 2s] SPEAKER_01: obrigatoriedade desse tratamento
+[643<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_671" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_671<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_00: Obrigada, doutor Lúcio<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_violence_history_674" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_674<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 5s] SPEAKER_01: Obrigado, senhora<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_234" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_234<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_01: o senhor tem problema também com bebida de álcool ou com alguma droga<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_243" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_243<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 1s] SPEAKER_02: Eu fumo cigarro<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_246" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_246<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 2s] SPEAKER_01: Cigarro<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_249" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_249<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_01: E bebida de álcool<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_252" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_252<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 0s] SPEAKER_02: Eu bebo<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_258" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_258<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 2s] SPEAKER_02: Eu bebo nos finais de semana<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_291" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_291<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_01: E além da bebida e do cigarro, alguma droga<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_300" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_300<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_02: Posso usar de maconha<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_303" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_303<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_02: Maconha<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_321" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_321<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_01: Mais ou menos quantos baseados por dia<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_324" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_324<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_02: Chega de uma média de três baseados por dia<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_357" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_357<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_01: Tá difícil de ficar sem a bebida e sem a maconha<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_substance_use_408" class="hcr20-item">
+                <strong>ID:</strong> transcript_substance_use_408<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] UNKNOWN: Fácil de ficar sem a bebida e sem a maconha<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_medication_compliance_438" class="hcr20-item">
+                <strong>ID:</strong> transcript_medication_compliance_438<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_01: E tem injeção também ou são só os comprimidos<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_medication_compliance_441" class="hcr20-item">
+                <strong>ID:</strong> transcript_medication_compliance_441<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 7s] SPEAKER_02: São só os comprimidos,
+[444<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_medication_compliance_444" class="hcr20-item">
+                <strong>ID:</strong> transcript_medication_compliance_444<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> Mas tem mais um comprimido,
+[446<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_medication_compliance_451" class="hcr20-item">
+                <strong>ID:</strong> transcript_medication_compliance_451<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 6s] SPEAKER_01: risperidone mais um então, né<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_medication_compliance_520" class="hcr20-item">
+                <strong>ID:</strong> transcript_medication_compliance_520<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_01: risperidone mais aquele outro
+[523<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_psychotic_symptoms_82" class="hcr20-item">
+                <strong>ID:</strong> transcript_psychotic_symptoms_82<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 3s] SPEAKER_02: Eu escuto vozes e etc<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_66" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_66<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_01: E o tratamento o senhor está fazendo em qual cidade<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_70" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_70<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 5s] SPEAKER_02: Em Suzano, no CAPS de Suzano<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_73" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_73<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 8s] SPEAKER_01: No CAPS<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_76" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_76<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 2s] SPEAKER_01: E lá no CAPS disseram que o senhor tem qual problema na cabeça<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_85" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_85<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 6s] SPEAKER_01: E qual foi o problema com a polícia que o senhor tem que o juiz obrigou o senhor a fazer esse tratamento<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_136" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_136<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 1s] SPEAKER_01: E esses problemas de ouvir a voz da cabeça, o senhor tem desde<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_205" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_205<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 1s] SPEAKER_01: É por causa da doença<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_insight_655" class="hcr20-item">
+                <strong>ID:</strong> transcript_insight_655<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 2s] SPEAKER_01: obrigatoriedade desse tratamento
+[643<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_social_support_495" class="hcr20-item">
+                <strong>ID:</strong> transcript_social_support_495<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 5s] SPEAKER_02: Moro com a minha mãe<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_social_support_504" class="hcr20-item">
+                <strong>ID:</strong> transcript_social_support_504<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 7s] SPEAKER_01: E a mãe ajuda o senhor<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_social_support_510" class="hcr20-item">
+                <strong>ID:</strong> transcript_social_support_510<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 4s] SPEAKER_02: Minha mãe é aposentada,
+[509<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_transcript_social_support_512" class="hcr20-item">
+                <strong>ID:</strong> transcript_social_support_512<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> 2s] SPEAKER_02: ela ajuda eu<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+    </div>
+    
+    <div class="section">
+        <h2>REQUISITOS DE FOLLOW-UP</h2>
+        <ul>
+        <li>Reavaliação em 6 meses</li><li>Monitoramento de aderência medicamentosa</li><li>Acompanhamento do uso de substâncias</li><li>Avaliação de estabilidade habitacional</li>
+        </ul>
+    </div>
+    
+    <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+        <p><em>Relatório gerado automaticamente pelo Sistema V2RT 0.2</em></p>
+        <p><em>Data de geração: 25/06/2025 16:00:44</em></p>
+        <p><em>Versão: 1.0</em></p>
+    </footer>
+</body>
+</html>
+        
