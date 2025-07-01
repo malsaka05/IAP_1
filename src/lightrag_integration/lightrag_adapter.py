@@ -10,11 +10,11 @@ from loguru import logger
 from datetime import datetime
 
 from .lightrag_manager import LightRAGManager
-from ..utils.models import Document, TextChunk, DocumentType
-from ..ingestion.document_parser import DocumentParser
-from ..ingestion.text_chunker import TextChunker
-from ..embeddings.embedding_generator import EmbeddingGenerator
-from ..utils.config import get_config
+from utils.models import Document, TextChunk, DocumentType
+from ingestion.document_parser import DocumentParser
+from ingestion.text_chunker import TextChunker
+from embeddings.embedding_generator import EmbeddingGenerator
+from utils.config import get_config
 
 
 class LightRAGAdapter:

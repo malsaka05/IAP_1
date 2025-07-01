@@ -29,10 +29,10 @@ except ImportError:
         def __init__(self, mode="hybrid"):
             self.mode = mode
 
-from ..utils.models import Document, TextChunk, DocumentType
-from ..utils.config import get_lightrag_config, get_embedding_config
-from ..utils.gpu_memory_manager import get_gpu_manager, auto_cleanup, memory_context
-from ..embeddings.embedding_generator import EmbeddingGenerator
+from utils.models import Document, TextChunk, DocumentType
+from utils.config import get_lightrag_config, get_embedding_config
+from utils.gpu_memory_manager import get_gpu_manager, auto_cleanup, memory_context
+from embeddings.embedding_generator import EmbeddingGenerator
 
 
 class LightRAGManager:

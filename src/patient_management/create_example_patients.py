@@ -11,10 +11,11 @@ from pathlib import Path
 from datetime import datetime, timedelta
 import uuid
 
-# Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+# Add src to path (we're in src/patient_management/)
+project_root = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(project_root / "src"))
 
-from src.pre_consultation_system import (
+from pre_consultation_system import (
     PreConsultationReportGenerator, 
     PatientRecord, 
     PatientDemographics,

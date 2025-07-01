@@ -18,11 +18,11 @@ import pandas as pd
 from loguru import logger
 
 # Local imports
-from ..utils.models import (
+from utils.models import (
     Document, LegalDocument, ConsultationTranscript, 
     DocumentType, ProcessingResult
 )
-from ..utils.config import get_document_processing_config, get_validation_config
+from utils.config import get_document_processing_config, get_validation_config
 
 
 class DocumentParser:

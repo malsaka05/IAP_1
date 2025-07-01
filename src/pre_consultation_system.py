@@ -22,10 +22,12 @@ import uuid
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+logger = logging.getLogger(__name__)
+
 try:
-    from src.lightrag_integration.medical_knowledge_pipeline import MedicalKnowledgePipeline
-    from src.lightrag_integration.forensic_rag_pipeline import ForensicRAGPipeline
-    from src.utils.config import get_config
+    from lightrag_integration.medical_knowledge_pipeline import MedicalKnowledgePipeline
+    from lightrag_integration.forensic_rag_pipeline import ForensicRAGPipeline
+    from utils.config import get_config
     DEPS_AVAILABLE = True
 except ImportError as e:
     logger.warning(f"Some dependencies not available: {e}")
@@ -34,8 +36,6 @@ except ImportError as e:
     ForensicRAGPipeline = None
     def get_config():
         return {"lightrag": {"llm_model": "gemma3:27b"}}
-
-logger = logging.getLogger(__name__)
 
 class DiagnosisCategory(Enum):
     """Categorias principais de diagnóstico"""
@@ -151,7 +151,7 @@ class PreConsultationReportGenerator:
                 
                 # Initialize forensic RAG pipeline  
                 if ForensicRAGPipeline:
-                    from src.lightrag_integration.forensic_rag_pipeline import create_forensic_pipeline
+                    from lightrag_integration.forensic_rag_pipeline import create_forensic_pipeline
                     self.forensic_rag = await create_forensic_pipeline(
                         working_dir="./data/lightrag/forensic",
                         llm_model="gemma3:27b"

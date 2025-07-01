@@ -7,8 +7,8 @@ import re
 from typing import List, Dict, Any, Optional
 from loguru import logger
 
-from ..utils.models import Document, TextChunk, DocumentType
-from ..utils.config import get_performance_config
+from utils.models import Document, TextChunk, DocumentType
+from utils.config import get_performance_config
 
 
 class TextChunker:

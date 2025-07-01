@@ -7,7 +7,7 @@ from typing import Dict, Any, Optional, List
 from pathlib import Path
 from loguru import logger
 
-from ..utils.config import get_embedding_config, get_performance_config
+from utils.config import get_embedding_config, get_performance_config
 
 
 class EmbeddingConfig:

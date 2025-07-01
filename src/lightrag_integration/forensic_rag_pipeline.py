@@ -22,9 +22,9 @@ from lightrag.llm.ollama import ollama_model_complete, ollama_embed
 from lightrag.utils import EmbeddingFunc
 from lightrag.kg.shared_storage import initialize_pipeline_status
 
-from ..utils.models import Document, DocumentType
-from ..ingestion.document_parser import DocumentParser
-from ..utils.config import get_lightrag_config
+from utils.models import Document, DocumentType
+from ingestion.document_parser import DocumentParser
+from utils.config import get_lightrag_config
 
 
 class ForensicRAGPipeline:

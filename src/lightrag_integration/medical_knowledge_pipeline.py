@@ -17,9 +17,7 @@ from lightrag.llm.ollama import ollama_model_complete, ollama_embed
 from lightrag.utils import EmbeddingFunc
 
 # Import our custom BioBERT embedding
-import sys
-sys.path.append(str(Path(__file__).parent.parent.parent / "transcriptioncode"))
-from biobert_embedding import biobert_embedding_function
+# Removed biobert_embedding import since it was deleted during cleanup
 
 logger = logging.getLogger(__name__)
 

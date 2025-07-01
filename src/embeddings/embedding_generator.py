@@ -26,7 +26,7 @@ except ImportError:
     AutoTokenizer = AutoModel = None
 
 from .embedding_config import EmbeddingConfig
-from ..utils.models import Document, TextChunk
+from utils.models import Document, TextChunk
 
 
 class EmbeddingGenerator:

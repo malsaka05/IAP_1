@@ -15,9 +15,9 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 
-# Add project root to path
-project_root = Path(__file__).parent
-sys.path.insert(0, str(project_root))
+# Add project root to path (we're in src/core/)
+project_root = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(project_root / "src"))
 
 class ForensicRAGBuilder:
     """Builder for pre-populated forensic RAG system with PubMed integration"""
@@ -183,7 +183,7 @@ class ForensicRAGBuilder:
         try:
             # Step 1: Initialize the forensic RAG pipeline
             print("\n1️⃣ Initializing Forensic RAG Pipeline...")
-            from src.lightrag_integration.forensic_rag_pipeline import ForensicRAGPipeline
+            from lightrag_integration.forensic_rag_pipeline import ForensicRAGPipeline
             
             self.forensic_pipeline = ForensicRAGPipeline(
                 working_dir=str(self.working_dir),
