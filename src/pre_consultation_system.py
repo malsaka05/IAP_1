@@ -421,10 +421,7 @@ class PreConsultationReportGenerator:
         query = f"Quais são as características principais, sintomas e prognóstico de {diagnosis}?"
         
         try:
-            response = await self.medical_rag.query_medical_knowledge(
-                query, 
-                context="psychiatric_diagnosis"
-            )
+            response = await self.medical_rag.query_medical_knowledge(query)
             return response.get('response', 'Informação não encontrada.')
         except Exception as e:
             logger.error(f"Error querying diagnosis information: {e}")
@@ -440,10 +437,7 @@ class PreConsultationReportGenerator:
         query = f"Quais são os efeitos terapêuticos, efeitos colaterais e considerações especiais para: {', '.join(medications)}?"
         
         try:
-            response = await self.medical_rag.query_medical_knowledge(
-                query,
-                context="psychiatric_medication"
-            )
+            response = await self.medical_rag.query_medical_knowledge(query)
             return response.get('response', 'Informação sobre medicações não encontrada.')
         except Exception as e:
             logger.error(f"Error querying medication information: {e}")
@@ -480,10 +474,7 @@ class PreConsultationReportGenerator:
         query = f"Qual é o impacto do uso de {', '.join(substances)} em pacientes com esquizofrenia? Como isso afeta o prognóstico e o risco de violência?"
         
         try:
-            response = await self.medical_rag.query_medical_knowledge(
-                query,
-                context="dual_diagnosis"
-            )
+            response = await self.medical_rag.query_medical_knowledge(query)
             return response.get('response', 'Análise de uso de substâncias não encontrada.')
         except Exception as e:
             logger.error(f"Error analyzing substance use: {e}")

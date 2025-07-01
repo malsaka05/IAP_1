@@ -307,9 +307,8 @@ class FinalReportGenerator:
         
         for query_name, query in rag_queries.items():
             try:
-                response = await self.forensic_pipeline.query_medical_knowledge(
-                    query, mode="hybrid"
-                )
+                response_data = await self.forensic_pipeline.query_hybrid_retrieval(query)
+                response = response_data.get('response', 'Resposta não disponível')
                 
                 evidence_id = f"rag_{query_name}"
                 evidence[evidence_id] = EvidenceReference(
@@ -802,9 +801,8 @@ class FinalReportGenerator:
         """
         
         try:
-            scenario = await self.forensic_pipeline.query_medical_knowledge(
-                scenario_prompt, mode="hybrid"
-            )
+            scenario_data = await self.forensic_pipeline.query_hybrid_retrieval(scenario_prompt)
+            scenario = scenario_data.get('response', 'Cenário de risco moderado baseado na avaliação HCR-20.')
             return scenario
         except Exception as e:
             logger.error(f"Failed to generate risk scenario: {e}")
@@ -834,9 +832,8 @@ class FinalReportGenerator:
         """
         
         try:
-            response = await self.forensic_pipeline.query_medical_knowledge(
-                recommendations_prompt, mode="hybrid"
-            )
+            response_data = await self.forensic_pipeline.query_hybrid_retrieval(recommendations_prompt)
+            response = response_data.get('response', '')
             
             # Parse recommendations from response
             recommendations = []
@@ -887,9 +884,8 @@ class FinalReportGenerator:
         """
         
         try:
-            response = await self.forensic_pipeline.query_medical_knowledge(
-                analysis_prompt, mode="hybrid"
-            )
+            response_data = await self.forensic_pipeline.query_hybrid_retrieval(analysis_prompt)
+            response = response_data.get('response', '')
             
             # Parse sections from response
             sections = {
