@@ -508,6 +508,7 @@ monitoring/
 test_outputs/
 test_results/
 testing/
+data/comprehensive_test_output/
 
 # Development artifacts
 dev/
