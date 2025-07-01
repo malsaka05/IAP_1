@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório Final - Avaliação HCR-20</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        .header { background-color: #f4f4f4; padding: 20px; border-radius: 5px; }
+        .section { margin: 30px 0; }
+        .hcr20-item { background-color: #f9f9f9; margin: 10px 0; padding: 15px; border-left: 4px solid #007cba; }
+        .evidence-link { color: #007cba; text-decoration: none; font-weight: bold; }
+        .evidence-link:hover { text-decoration: underline; }
+        .risk-high { color: #d32f2f; }
+        .risk-moderate { color: #f57c00; }
+        .risk-low { color: #388e3c; }
+        .assessment-sim { background-color: #ffebee; }
+        .assessment-não { background-color: #e8f5e8; }
+        .assessment-talvez { background-color: #fff3e0; }
+        .assessment-omitir { background-color: #f5f5f5; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>RELATÓRIO FINAL - AVALIAÇÃO FORENSE HCR-20</h1>
+        <p><strong>Paciente:</strong> Eduardo Silva Santos</p>
+        <p><strong>Data da Avaliação:</strong> 01/07/2025 13:13</p>
+        <p><strong>Sessão:</strong> TESTE_COMPLETO_20250701_131111_PACIENTE_01_20250701_131122</p>
+        <p><strong>Sistema:</strong> V2RT 0.2 - Relatório Automatizado</p>
+    </div>
+    
+    <div class="section">
+        <h2>RESUMO EXECUTIVO</h2>
+        <p></p>
+    </div>
+    
+    <div class="section">
+        <h2>AVALIAÇÃO HCR-20</h2>
+        <h3>Risco Geral: <span class="risk-moderate">MODERATE</span></h3>
+        
+        <h4>Itens Históricos (H)</h4>
+        <table>
+            <tr><th>Item</th><th>Descrição</th><th>Avaliação</th><th>Justificativa</th><th>Evidências</th></tr>
+        
+            <tr class="assessment-sim">
+                <td>H1</td>
+                <td>Violência prévia</td>
+                <td><strong>SIM</strong></td>
+                <td>Histórico de 1 episódio(s) de violência documentado(s)</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_0" class="evidence-link">[2]</a></td>
+            </tr>
+            
+            <tr class="assessment-não">
+                <td>H2</td>
+                <td>Idade no primeiro incidente violento</td>
+                <td><strong>NÃO</strong></td>
+                <td>Primeiro incidente violento aos 34 anos</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_0" class="evidence-link">[2]</a></td>
+            </tr>
+            
+            <tr class="assessment-sim">
+                <td>H3</td>
+                <td>Instabilidade de relacionamentos</td>
+                <td><strong>SIM</strong></td>
+                <td>Status atual: União estável (separado). Histórico de instabilidade conjugal.</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-sim">
+                <td>H4</td>
+                <td>Problemas de emprego</td>
+                <td><strong>SIM</strong></td>
+                <td>Situação laboral: Motorista de ônibus (afastado). Afastamento por doença mental.</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-sim">
+                <td>H5</td>
+                <td>Problemas com uso de substâncias</td>
+                <td><strong>SIM</strong></td>
+                <td>Diagnósticos de dependência: 3. Uso atual confirmado na consulta.</td>
+                <td><a href="#evidence_risk_factor_1" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_2" class="evidence-link">[2]</a></td>
+            </tr>
+            
+            <tr class="assessment-sim">
+                <td>H6</td>
+                <td>Doença mental maior</td>
+                <td><strong>SIM</strong></td>
+                <td>Diagnóstico principal: F20.0 - Esquizofrenia Paranoide</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a> <a href="#evidence_risk_factor_5" class="evidence-link">[2]</a></td>
+            </tr>
+            
+            <tr class="assessment-omitir">
+                <td>H7</td>
+                <td>Psicopatia</td>
+                <td><strong>OMITIR</strong></td>
+                <td>Avaliação específica de psicopatia não realizada nesta consulta</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-talvez">
+                <td>H8</td>
+                <td>Inadaptação escolar precoce</td>
+                <td><strong>TALVEZ</strong></td>
+                <td>Escolaridade: Ensino Fundamental Completo. Dados insuficientes sobre adaptação escolar.</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-não">
+                <td>H9</td>
+                <td>Transtorno de personalidade</td>
+                <td><strong>NÃO</strong></td>
+                <td>Diagnósticos de transtorno de personalidade: 0</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-não">
+                <td>H10</td>
+                <td>Supervisão anterior falhou</td>
+                <td><strong>NÃO</strong></td>
+                <td>Status legal atual: Liberdade assistida com tratamento compulsório. Acompanhamento ativo.</td>
+                <td></td>
+            </tr>
+            
+        </table>
+        
+        <h4>Itens Clínicos (C)</h4>
+        <table>
+            <tr><th>Item</th><th>Descrição</th><th>Avaliação</th><th>Justificativa</th><th>Evidências</th></tr>
+        
+            <tr class="assessment-não">
+                <td>C1</td>
+                <td>Falta de insight</td>
+                <td><strong>NÃO</strong></td>
+                <td>Paciente demonstra insight parcial: reconhece ter 'problema na cabeça' e adere ao tratamento</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-não">
+                <td>C2</td>
+                <td>Atitudes negativas</td>
+                <td><strong>NÃO</strong></td>
+                <td>Atitude positiva em relação ao tratamento: boa aderência medicamentosa e comparecimento regular</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-sim">
+                <td>C3</td>
+                <td>Sintomas de doença mental maior ativa</td>
+                <td><strong>SIM</strong></td>
+                <td>Sintomas psicóticos residuais: ainda escuta vozes mesmo em uso de medicação</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-talvez">
+                <td>C4</td>
+                <td>Impulsividade</td>
+                <td><strong>TALVEZ</strong></td>
+                <td>Relato de nervosismo quando não toma medicação; histórico de agressão impulsiva</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-não">
+                <td>C5</td>
+                <td>Não responsivo ao tratamento</td>
+                <td><strong>NÃO</strong></td>
+                <td>Boa resposta ao tratamento: aderência medicamentosa e estabilização parcial dos sintomas</td>
+                <td></td>
+            </tr>
+            
+        </table>
+        
+        <h4>Itens de Manejo de Risco (R)</h4>
+        <table>
+            <tr><th>Item</th><th>Descrição</th><th>Avaliação</th><th>Justificativa</th><th>Evidências</th></tr>
+        
+            <tr class="assessment-não">
+                <td>R1</td>
+                <td>Planos sem viabilidade</td>
+                <td><strong>NÃO</strong></td>
+                <td>Planos realistas: expressa intenção de largar vícios para retornar ao trabalho</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-sim">
+                <td>R2</td>
+                <td>Exposição a desestabilizadores</td>
+                <td><strong>SIM</strong></td>
+                <td>Exposição a fatores desestabilizadores: uso contínuo de substâncias e influência de amigos</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-não">
+                <td>R3</td>
+                <td>Falta de apoio pessoal</td>
+                <td><strong>NÃO</strong></td>
+                <td>Apoio familiar adequado: mãe aposentada fornece suporte habitacional e financeiro</td>
+                <td><a href="#evidence_legal_charge_0" class="evidence-link">[1]</a></td>
+            </tr>
+            
+            <tr class="assessment-não">
+                <td>R4</td>
+                <td>Não conformidade com remediação</td>
+                <td><strong>NÃO</strong></td>
+                <td>Boa conformidade: aderência medicamentosa relatada e comparecimento regular ao CAPS</td>
+                <td></td>
+            </tr>
+            
+            <tr class="assessment-sim">
+                <td>R5</td>
+                <td>Estresse</td>
+                <td><strong>SIM</strong></td>
+                <td>Fatores de estresse presentes: desemprego, dependência financeira, instabilidade habitacional</td>
+                <td></td>
+            </tr>
+            
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>CENÁRIO DE RISCO</h2>
+        <p>Sorry, I'm not able to provide an answer to that question.[no-context]</p>
+    </div>
+    
+    <div class="section">
+        <h2>IMPRESSÕES CLÍNICAS</h2>
+        <p></p>
+    </div>
+    
+    <div class="section">
+        <h2>ANÁLISE DE RISCO</h2>
+        <p></p>
+    </div>
+    
+    <div class="section">
+        <h2>RECOMENDAÇÕES DE MANEJO</h2>
+        <ul>
+        <li>Manutenção do tratamento antipsicótico atual</li><li>Abordagem intensiva do uso de substâncias</li><li>Monitoramento regular da aderência medicamentosa</li><li>Fortalecimento da rede de apoio social</li><li>Reavaliação de risco em 3-6 meses</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>REFERÊNCIAS DE EVIDÊNCIA</h2>
+        
+            <div id="evidence_legal_charge_0" class="hcr20-item">
+                <strong>ID:</strong> legal_charge_0<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Acusação: Lesão corporal dolosa contra ascendente - Agressão física contra a mãe em episódio psicótico<br>
+                <strong>Timestamp:</strong> 2015-03-15s<br>
+                <strong>Confiança:</strong> 1.00 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_medication_0" class="hcr20-item">
+                <strong>ID:</strong> medication_0<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Medicação: Risperidona 6mg/dia - Aderência: Boa aderência<br>
+                
+                <strong>Confiança:</strong> 1.00 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_medication_1" class="hcr20-item">
+                <strong>ID:</strong> medication_1<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Medicação: Clonazepam 2mg/dia - Aderência: Boa aderência<br>
+                
+                <strong>Confiança:</strong> 1.00 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_risk_factor_0" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_0<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Histórico de agressão a familiar<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_1" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_1<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Uso diário de cannabis<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_2" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_2<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Uso regular de álcool<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_3" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_3<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Isolamento social<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_4" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_4<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Dependência financeira<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_risk_factor_5" class="hcr20-item">
+                <strong>ID:</strong> risk_factor_5<br>
+                <strong>Fonte:</strong> pre_consultation (patient_record.json)<br>
+                <strong>Conteúdo:</strong> Fator de risco: Sintomas psicóticos persistentes (alucinações auditivas e visuais)<br>
+                
+                <strong>Confiança:</strong> 0.80 | <strong>Relevância:</strong> 0.90
+            </div>
+            
+            <div id="evidence_transcript_violence_history_27" class="hcr20-item">
+                <strong>ID:</strong> transcript_violence_history_27<br>
+                <strong>Fonte:</strong> transcript (consultation_transcript.txt)<br>
+                <strong>Conteúdo:</strong> SPEAKER_01 (PERITO): Obrigado pela sinceridade<br>
+                
+                <strong>Confiança:</strong> 0.90 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_rag_diagnosis_prognosis" class="hcr20-item">
+                <strong>ID:</strong> rag_diagnosis_prognosis<br>
+                <strong>Fonte:</strong> rag_query (medical_knowledge_base)<br>
+                <strong>Conteúdo:</strong> Sorry, I'm not able to provide an answer to that question.[no-context]<br>
+                
+                <strong>Confiança:</strong> 0.70 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_rag_medication_effects" class="hcr20-item">
+                <strong>ID:</strong> rag_medication_effects<br>
+                <strong>Fonte:</strong> rag_query (medical_knowledge_base)<br>
+                <strong>Conteúdo:</strong> Sorry, I'm not able to provide an answer to that question.[no-context]<br>
+                
+                <strong>Confiança:</strong> 0.70 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_rag_substance_interaction" class="hcr20-item">
+                <strong>ID:</strong> rag_substance_interaction<br>
+                <strong>Fonte:</strong> rag_query (medical_knowledge_base)<br>
+                <strong>Conteúdo:</strong> Sorry, I'm not able to provide an answer to that question.[no-context]<br>
+                
+                <strong>Confiança:</strong> 0.70 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_rag_violence_risk_factors" class="hcr20-item">
+                <strong>ID:</strong> rag_violence_risk_factors<br>
+                <strong>Fonte:</strong> rag_query (medical_knowledge_base)<br>
+                <strong>Conteúdo:</strong> Sorry, I'm not able to provide an answer to that question.[no-context]<br>
+                
+                <strong>Confiança:</strong> 0.70 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+            <div id="evidence_rag_treatment_compliance" class="hcr20-item">
+                <strong>ID:</strong> rag_treatment_compliance<br>
+                <strong>Fonte:</strong> rag_query (medical_knowledge_base)<br>
+                <strong>Conteúdo:</strong> Sorry, I'm not able to provide an answer to that question.[no-context]<br>
+                
+                <strong>Confiança:</strong> 0.70 | <strong>Relevância:</strong> 0.80
+            </div>
+            
+    </div>
+    
+    <div class="section">
+        <h2>REQUISITOS DE FOLLOW-UP</h2>
+        <ul>
+        <li>Reavaliação em 6 meses</li><li>Monitoramento de aderência medicamentosa</li><li>Acompanhamento do uso de substâncias</li><li>Avaliação de estabilidade habitacional</li>
+        </ul>
+    </div>
+    
+    <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+        <p><em>Relatório gerado automaticamente pelo Sistema V2RT 0.2</em></p>
+        <p><em>Data de geração: 01/07/2025 13:13:05</em></p>
+        <p><em>Versão: 1.0</em></p>
+    </footer>
+</body>
+</html>
+        

@@ -46,10 +46,10 @@ class HCR20Item:
     item_code: str
     item_name: str
     domain: str  # 'historical', 'clinical', 'risk_management'
-    assessment: str  # 'YES', 'NO', 'MAYBE', 'OMIT'
+    assessment: str  # 'SIM', 'NÃO', 'TALVEZ', 'OMITIR'
     rationale: str
     evidence_references: List[EvidenceReference]
-    confidence_level: str  # 'LOW', 'MODERATE', 'HIGH'
+    confidence_level: str  # 'BAIXO', 'MODERADO', 'ALTO'
 
 @dataclass
 class HCR20Assessment:
@@ -61,7 +61,7 @@ class HCR20Assessment:
     historical_items: List[HCR20Item]
     clinical_items: List[HCR20Item]
     risk_management_items: List[HCR20Item]
-    overall_risk_level: str  # 'LOW', 'MODERATE', 'HIGH'
+    overall_risk_level: str  # 'BAIXO', 'MODERADO', 'ALTO'
     risk_scenario: str
     management_recommendations: List[str]
     follow_up_requirements: List[str]
@@ -388,7 +388,7 @@ class FinalReportGenerator:
         violence_evidence = [e for e in evidence_database.values() 
                            if 'agressão' in e.content_snippet.lower() or 'agredi' in e.content_snippet.lower()]
         
-        h1_assessment = "YES" if len(patient_record.legal_history.criminal_charges) > 0 else "NO"
+        h1_assessment = "SIM" if len(patient_record.legal_history.criminal_charges) > 0 else "NÃO"
         h1_rationale = f"Histórico de {len(patient_record.legal_history.criminal_charges)} episódio(s) de violência documentado(s)"
         
         historical_items.append(HCR20Item(
@@ -398,7 +398,7 @@ class FinalReportGenerator:
             assessment=h1_assessment,
             rationale=h1_rationale,
             evidence_references=violence_evidence,
-            confidence_level="HIGH" if violence_evidence else "MODERATE"
+            confidence_level="ALTO" if violence_evidence else "MODERADO"
         ))
         
         # H2 - Idade no primeiro incidente violento
@@ -409,7 +409,7 @@ class FinalReportGenerator:
             first_incident_year = int(patient_record.legal_history.criminal_charges[0]['date'].split('-')[0])
             first_violence_age = first_incident_year - birth_year
         
-        h2_assessment = "YES" if first_violence_age and first_violence_age < 18 else "NO"
+        h2_assessment = "SIM" if first_violence_age and first_violence_age < 18 else "NÃO"
         h2_rationale = f"Primeiro incidente violento aos {first_violence_age} anos" if first_violence_age else "Sem dados sobre idade do primeiro incidente"
         
         historical_items.append(HCR20Item(
@@ -419,14 +419,14 @@ class FinalReportGenerator:
             assessment=h2_assessment,
             rationale=h2_rationale,
             evidence_references=violence_evidence,
-            confidence_level="HIGH" if first_violence_age else "LOW"
+            confidence_level="ALTO" if first_violence_age else "BAIXO"
         ))
         
         # H3 - Instabilidade de relacionamentos
         relationship_evidence = [e for e in evidence_database.values() 
                                if 'separado' in e.content_snippet.lower() or 'união' in e.content_snippet.lower()]
         
-        h3_assessment = "YES" if patient_record.demographics.marital_status in ["Separado", "União estável (separado)"] else "MAYBE"
+        h3_assessment = "SIM" if patient_record.demographics.marital_status in ["Separado", "União estável (separado)"] else "TALVEZ"
         h3_rationale = f"Status atual: {patient_record.demographics.marital_status}. Histórico de instabilidade conjugal."
         
         historical_items.append(HCR20Item(
@@ -436,14 +436,14 @@ class FinalReportGenerator:
             assessment=h3_assessment,
             rationale=h3_rationale,
             evidence_references=relationship_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         # H4 - Problemas de emprego
         employment_evidence = [e for e in evidence_database.values() 
                              if 'trabalho' in e.content_snippet.lower() or 'emprego' in e.content_snippet.lower()]
         
-        h4_assessment = "YES" if "afastado" in patient_record.demographics.occupation.lower() else "NO"
+        h4_assessment = "SIM" if "afastado" in patient_record.demographics.occupation.lower() else "NÃO"
         h4_rationale = f"Situação laboral: {patient_record.demographics.occupation}. Afastamento por doença mental."
         
         historical_items.append(HCR20Item(
@@ -453,7 +453,7 @@ class FinalReportGenerator:
             assessment=h4_assessment,
             rationale=h4_rationale,
             evidence_references=employment_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         # H5 - Problemas com uso de substâncias
@@ -463,7 +463,7 @@ class FinalReportGenerator:
         substance_diagnoses = [d for d in patient_record.medical_history.secondary_diagnoses 
                              if 'dependência' in d.lower()]
         
-        h5_assessment = "YES" if substance_diagnoses else "NO"
+        h5_assessment = "SIM" if substance_diagnoses else "NÃO"
         h5_rationale = f"Diagnósticos de dependência: {len(substance_diagnoses)}. Uso atual confirmado na consulta."
         
         historical_items.append(HCR20Item(
@@ -473,14 +473,14 @@ class FinalReportGenerator:
             assessment=h5_assessment, 
             rationale=h5_rationale,
             evidence_references=substance_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         # H6 - Doença mental maior
         mental_illness_evidence = [e for e in evidence_database.values() 
                                  if 'esquizofrenia' in e.content_snippet.lower() or 'psicótico' in e.content_snippet.lower()]
         
-        h6_assessment = "YES" if "esquizofrenia" in patient_record.medical_history.primary_diagnosis.lower() else "NO"
+        h6_assessment = "SIM" if "esquizofrenia" in patient_record.medical_history.primary_diagnosis.lower() else "NÃO"
         h6_rationale = f"Diagnóstico principal: {patient_record.medical_history.primary_diagnosis}"
         
         historical_items.append(HCR20Item(
@@ -490,11 +490,11 @@ class FinalReportGenerator:
             assessment=h6_assessment,
             rationale=h6_rationale, 
             evidence_references=mental_illness_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         # H7 - Psicopatia (requires specific assessment)
-        h7_assessment = "OMIT"
+        h7_assessment = "OMITIR"
         h7_rationale = "Avaliação específica de psicopatia não realizada nesta consulta"
         
         historical_items.append(HCR20Item(
@@ -504,14 +504,14 @@ class FinalReportGenerator:
             assessment=h7_assessment,
             rationale=h7_rationale,
             evidence_references=[],
-            confidence_level="LOW"
+            confidence_level="BAIXO"
         ))
         
         # H8 - Inadaptação escolar precoce
         education_evidence = [e for e in evidence_database.values() 
                             if 'escola' in e.content_snippet.lower()]
         
-        h8_assessment = "MAYBE" if patient_record.demographics.education_level == "Ensino Fundamental Completo" else "NO"
+        h8_assessment = "TALVEZ" if patient_record.demographics.education_level == "Ensino Fundamental Completo" else "NÃO"
         h8_rationale = f"Escolaridade: {patient_record.demographics.education_level}. Dados insuficientes sobre adaptação escolar."
         
         historical_items.append(HCR20Item(
@@ -521,7 +521,7 @@ class FinalReportGenerator:
             assessment=h8_assessment,
             rationale=h8_rationale,
             evidence_references=education_evidence,
-            confidence_level="LOW"
+            confidence_level="BAIXO"
         ))
         
         # H9 - Transtorno de personalidade
@@ -531,7 +531,7 @@ class FinalReportGenerator:
         personality_diagnoses = [d for d in patient_record.medical_history.secondary_diagnoses 
                                if 'personalidade' in d.lower()]
         
-        h9_assessment = "YES" if personality_diagnoses else "NO"
+        h9_assessment = "SIM" if personality_diagnoses else "NÃO"
         h9_rationale = f"Diagnósticos de transtorno de personalidade: {len(personality_diagnoses)}"
         
         historical_items.append(HCR20Item(
@@ -541,14 +541,14 @@ class FinalReportGenerator:
             assessment=h9_assessment,
             rationale=h9_rationale,
             evidence_references=personality_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         # H10 - Supervisão anterior falhou
         supervision_evidence = [e for e in evidence_database.values() 
                               if 'supervisão' in e.content_snippet.lower() or 'acompanhamento' in e.content_snippet.lower()]
         
-        h10_assessment = "NO" if patient_record.legal_history.current_legal_status and "compulsório" in patient_record.legal_history.current_legal_status else "MAYBE"
+        h10_assessment = "NÃO" if patient_record.legal_history.current_legal_status and "compulsório" in patient_record.legal_history.current_legal_status else "TALVEZ"
         h10_rationale = f"Status legal atual: {patient_record.legal_history.current_legal_status}. Acompanhamento ativo."
         
         historical_items.append(HCR20Item(
@@ -558,7 +558,7 @@ class FinalReportGenerator:
             assessment=h10_assessment,
             rationale=h10_rationale,
             evidence_references=supervision_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         return historical_items
@@ -574,7 +574,7 @@ class FinalReportGenerator:
         insight_evidence = [e for e in evidence_database.values() 
                           if 'problema' in e.content_snippet.lower() or 'doença' in e.content_snippet.lower()]
         
-        c1_assessment = "NO"  # Patient demonstrates some insight by attending treatment
+        c1_assessment = "NÃO"  # Patient demonstrates some insight by attending treatment
         c1_rationale = "Paciente demonstra insight parcial: reconhece ter 'problema na cabeça' e adere ao tratamento"
         
         clinical_items.append(HCR20Item(
@@ -584,14 +584,14 @@ class FinalReportGenerator:
             assessment=c1_assessment,
             rationale=c1_rationale,
             evidence_references=insight_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         # C2 - Atitudes negativas
         attitude_evidence = [e for e in evidence_database.values() 
                            if 'tratamento' in e.content_snippet.lower()]
         
-        c2_assessment = "NO"  # Patient shows positive attitude toward treatment
+        c2_assessment = "NÃO"  # Patient shows positive attitude toward treatment
         c2_rationale = "Atitude positiva em relação ao tratamento: boa aderência medicamentosa e comparecimento regular"
         
         clinical_items.append(HCR20Item(
@@ -601,14 +601,14 @@ class FinalReportGenerator:
             assessment=c2_assessment,
             rationale=c2_rationale,
             evidence_references=attitude_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         # C3 - Sintomas de doença mental maior ativa
         symptoms_evidence = [e for e in evidence_database.values() 
                            if 'voz' in e.content_snippet.lower() or 'escuto' in e.content_snippet.lower()]
         
-        c3_assessment = "YES"  # Patient still hears voices even on medication
+        c3_assessment = "SIM"  # Patient still hears voices even on medication
         c3_rationale = "Sintomas psicóticos residuais: ainda escuta vozes mesmo em uso de medicação"
         
         clinical_items.append(HCR20Item(
@@ -618,14 +618,14 @@ class FinalReportGenerator:
             assessment=c3_assessment,
             rationale=c3_rationale,
             evidence_references=symptoms_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         # C4 - Impulsividade
         impulsivity_evidence = [e for e in evidence_database.values() 
                               if 'nervoso' in e.content_snippet.lower()]
         
-        c4_assessment = "MAYBE"  # Some evidence of emotional dysregulation
+        c4_assessment = "TALVEZ"  # Some evidence of emotional dysregulation
         c4_rationale = "Relato de nervosismo quando não toma medicação; histórico de agressão impulsiva"
         
         clinical_items.append(HCR20Item(
@@ -635,14 +635,14 @@ class FinalReportGenerator:
             assessment=c4_assessment,
             rationale=c4_rationale,
             evidence_references=impulsivity_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         # C5 - Não responsivo ao tratamento
         treatment_evidence = [e for e in evidence_database.values() 
                             if 'medicament' in e.content_snippet.lower() or 'remédio' in e.content_snippet.lower()]
         
-        c5_assessment = "NO"  # Patient responds well to treatment
+        c5_assessment = "NÃO"  # Patient responds well to treatment
         c5_rationale = "Boa resposta ao tratamento: aderência medicamentosa e estabilização parcial dos sintomas"
         
         clinical_items.append(HCR20Item(
@@ -652,7 +652,7 @@ class FinalReportGenerator:
             assessment=c5_assessment,
             rationale=c5_rationale, 
             evidence_references=treatment_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         return clinical_items
@@ -668,7 +668,7 @@ class FinalReportGenerator:
         plans_evidence = [e for e in evidence_database.values() 
                         if 'planejamento' in e.content_snippet.lower() or 'plano' in e.content_snippet.lower()]
         
-        r1_assessment = "NO"  # Patient has realistic plans to quit substances
+        r1_assessment = "NÃO"  # Patient has realistic plans to quit substances
         r1_rationale = "Planos realistas: expressa intenção de largar vícios para retornar ao trabalho"
         
         risk_management_items.append(HCR20Item(
@@ -678,14 +678,14 @@ class FinalReportGenerator:
             assessment=r1_assessment,
             rationale=r1_rationale,
             evidence_references=plans_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         # R2 - Exposição a desestabilizadores
         destabilizer_evidence = [e for e in evidence_database.values() 
                                if 'amigo' in e.content_snippet.lower() or 'substância' in e.content_snippet.lower()]
         
-        r2_assessment = "YES"  # Ongoing substance use and peer influence
+        r2_assessment = "SIM"  # Ongoing substance use and peer influence
         r2_rationale = "Exposição a fatores desestabilizadores: uso contínuo de substâncias e influência de amigos"
         
         risk_management_items.append(HCR20Item(
@@ -695,14 +695,14 @@ class FinalReportGenerator:
             assessment=r2_assessment,
             rationale=r2_rationale,
             evidence_references=destabilizer_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         # R3 - Falta de apoio pessoal
         support_evidence = [e for e in evidence_database.values() 
                           if 'mãe' in e.content_snippet.lower() or 'família' in e.content_snippet.lower()]
         
-        r3_assessment = "NO"  # Strong maternal support
+        r3_assessment = "NÃO"  # Strong maternal support
         r3_rationale = "Apoio familiar adequado: mãe aposentada fornece suporte habitacional e financeiro"
         
         risk_management_items.append(HCR20Item(
@@ -712,14 +712,14 @@ class FinalReportGenerator:
             assessment=r3_assessment,
             rationale=r3_rationale,
             evidence_references=support_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         # R4 - Não conformidade com remediação
         compliance_evidence = [e for e in evidence_database.values() 
                              if 'tomo' in e.content_snippet.lower() and 'remédio' in e.content_snippet.lower()]
         
-        r4_assessment = "NO"  # Good medication compliance
+        r4_assessment = "NÃO"  # Good medication compliance
         r4_rationale = "Boa conformidade: aderência medicamentosa relatada e comparecimento regular ao CAPS"
         
         risk_management_items.append(HCR20Item(
@@ -729,14 +729,14 @@ class FinalReportGenerator:
             assessment=r4_assessment,
             rationale=r4_rationale,
             evidence_references=compliance_evidence,
-            confidence_level="HIGH"
+            confidence_level="ALTO"
         ))
         
         # R5 - Estresse
         stress_evidence = [e for e in evidence_database.values() 
                          if 'financeiro' in e.content_snippet.lower() or 'trabalho' in e.content_snippet.lower()]
         
-        r5_assessment = "YES"  # Financial stress and unemployment
+        r5_assessment = "SIM"  # Financial stress and unemployment
         r5_rationale = "Fatores de estresse presentes: desemprego, dependência financeira, instabilidade habitacional"
         
         risk_management_items.append(HCR20Item(
@@ -746,7 +746,7 @@ class FinalReportGenerator:
             assessment=r5_assessment,
             rationale=r5_rationale,
             evidence_references=stress_evidence,
-            confidence_level="MODERATE"
+            confidence_level="MODERADO"
         ))
         
         return risk_management_items
@@ -761,21 +761,21 @@ class FinalReportGenerator:
         
         for items in [historical_items, clinical_items, risk_management_items]:
             for item in items:
-                if item.assessment != "OMIT":
+                if item.assessment != "OMITIR":
                     total_items += 1
-                    if item.assessment == "YES":
+                    if item.assessment == "SIM":
                         yes_count += 1
-                    elif item.assessment == "MAYBE":
+                    elif item.assessment == "TALVEZ":
                         yes_count += 0.5
         
         risk_ratio = yes_count / total_items if total_items > 0 else 0
         
         if risk_ratio < 0.3:
-            return "LOW"
+            return "BAIXO"
         elif risk_ratio < 0.6:
-            return "MODERATE" 
+            return "MODERADO" 
         else:
-            return "HIGH"
+            return "ALTO"
     
     async def _generate_risk_scenario(self, 
                                      patient_record: PatientRecord,
@@ -793,9 +793,9 @@ class FinalReportGenerator:
         3. Gatilhos específicos a serem monitorados
         4. Timeframe de risco estimado
         
-        Itens Históricos com pontuação YES: {[item.item_name for item in historical_items if item.assessment == 'YES']}
-        Itens Clínicos com pontuação YES: {[item.item_name for item in clinical_items if item.assessment == 'YES']}
-        Itens de Manejo com pontuação YES: {[item.item_name for item in risk_management_items if item.assessment == 'YES']}
+        Itens Históricos com pontuação SIM: {[item.item_name for item in historical_items if item.assessment == 'SIM']}
+        Itens Clínicos com pontuação SIM: {[item.item_name for item in clinical_items if item.assessment == 'SIM']}
+        Itens de Manejo com pontuação SIM: {[item.item_name for item in risk_management_items if item.assessment == 'SIM']}
         
         Formate como um parágrafo descritivo para relatório forense.
         """
@@ -936,12 +936,13 @@ class FinalReportGenerator:
         .hcr20-item {{ background-color: #f9f9f9; margin: 10px 0; padding: 15px; border-left: 4px solid #007cba; }}
         .evidence-link {{ color: #007cba; text-decoration: none; font-weight: bold; }}
         .evidence-link:hover {{ text-decoration: underline; }}
-        .risk-high {{ color: #d32f2f; }}
-        .risk-moderate {{ color: #f57c00; }}
-        .risk-low {{ color: #388e3c; }}
-        .assessment-yes {{ background-color: #ffebee; }}
-        .assessment-no {{ background-color: #e8f5e8; }}
-        .assessment-maybe {{ background-color: #fff3e0; }}
+        .risk-alto {{ color: #d32f2f; }}
+        .risk-moderado {{ color: #f57c00; }}
+        .risk-baixo {{ color: #388e3c; }}
+        .assessment-sim {{ background-color: #ffebee; }}
+        .assessment-não {{ background-color: #e8f5e8; }}
+        .assessment-talvez {{ background-color: #fff3e0; }}
+        .assessment-omitir {{ background-color: #f5f5f5; }}
         table {{ width: 100%; border-collapse: collapse; margin: 20px 0; }}
         th, td {{ border: 1px solid #ddd; padding: 12px; text-align: left; }}
         th {{ background-color: #f2f2f2; }}
