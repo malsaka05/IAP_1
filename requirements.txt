@@ -30,7 +30,8 @@ torchaudio>=2.0.0
 # Note: Uses transformers AutoModel with "dmis-lab/biobert-base-cased-v1.1"
 
 # Web interface for medical applications
-Flask>=2.3.0
+Flask==3.1.1
+flask-cors>=4.0.0
 Werkzeug>=2.3.0
 
 # PubMed and research database integration
@@ -98,4 +99,17 @@ psutil>=5.9.0
 
 # Additional ML/AI packages
 datasets>=2.14.0
-evaluate>=0.4.0 
+evaluate>=0.4.0
+
+Flask-Login
+Markdown
+langchain
+
+# Core Dependencies from environment
+openai-whisper @ git+https://github.com/openai/whisper.git
+pyannote.audio
+lightrag @ git+https://github.com/HKUDS/LightRAG.git
+pandas
+numpy
+scikit-learn
+-e git+https://github.com/gus6544/IAP.git@fde025b85cbf0bca22961f354a979bf2f9100799#egg=v2rt 

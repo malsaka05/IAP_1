@@ -1035,7 +1035,40 @@ async def show_system_statistics(working_dir: Optional[str]):
         sys.exit(1)
 
 
-async def run_comprehensive_test(args):
+async def run_comprehensive_test_from_web(patient_id: str, video_path: str) -> str:
+    """
+    A wrapper for run_comprehensive_test that can be called from the web app.
+    
+    Args:
+        patient_id: The ID of the patient.
+        video_path: The path to the uploaded consultation video.
+        
+    Returns:
+        The path to the final generated report.
+    """
+    logger.info(f"Starting comprehensive test from web for patient: {patient_id}")
+    
+    # We need to simulate the 'args' object that argparse would normally create.
+    class Args:
+        def __init__(self):
+            self.patient_id = patient_id
+            self.video_file = video_path
+            self.output_dir = None  # Use default output directory
+            self.working_dir = None # Use default working directory
+            self.skip_video = False
+            self.interactive_chat = False
+            self.patient_count = 1 # Not used when patient_id is provided
+
+    args = Args()
+    
+    # The run_comprehensive_test function returns the path to the final report.
+    final_report_path = await run_comprehensive_test(args, patient_id_override=patient_id)
+    
+    logger.info(f"Comprehensive test from web completed. Report at: {final_report_path}")
+    return final_report_path
+
+
+async def run_comprehensive_test(args, patient_id_override: Optional[str] = None):
     """Run comprehensive forensic psychiatry workflow test"""
     print("🏥 TESTE ABRANGENTE DO SISTEMA DE PSIQUIATRIA FORENSE")
     print("🇧🇷 Sistema Completo em Português Brasileiro")

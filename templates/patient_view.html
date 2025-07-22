@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalhes de {{ patient.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary mb-3">
+        &larr; Voltar ao Dashboard
+    </a>
+
+    <h1 class="mb-4">Detalhes do Paciente: {{ patient.name }}</h1>
+
+    <!-- Patient Details -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header">
+            <h3>Informações do Paciente</h3>
+        </div>
+        <div class="card-body">
+            <p><strong>ID do Paciente:</strong> {{ patient.patient_id }}</p>
+            <p><strong>Nome:</strong> {{ patient.name }}</p>
+            <p><strong>Idade:</strong> {{ patient.age }}</p>
+            <p><strong>Gênero:</strong> {{ patient.gender }}</p>
+        </div>
+    </div>
+
+    <!-- Pre-Consultation Report -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header">
+            <h3>Relatório de Pré-Consulta</h3>
+        </div>
+        <div class="card-body">
+            {% if pre_consult_report_html %}
+                {{ pre_consult_report_html|safe }}
+            {% else %}
+                <div class="alert alert-warning" role="alert">
+                    Relatório de pré-consulta não disponível.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Video Upload and Processing -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h3>Processamento da Consulta</h3>
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">Carregar Vídeo da Consulta</h5>
+            <p class="card-text">Carregue o arquivo de vídeo da consulta para gerar o relatório final do HCR-20.</p>
+            
+            <form id="upload-form" action="{{ url_for('upload_video', patient_id=patient.patient_id) }}" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="videoFile" class="form-label">Selecione o arquivo de vídeo</label>
+                    <input class="form-control" type="file" id="videoFile" name="video" accept="video/*" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Carregar e Processar</button>
+            </form>
+
+            <!-- Progress Bar and Status -->
+            <div id="processing-progress" class="mt-4" style="display: none;">
+                <h5>Progresso do Processamento</h5>
+                <div class="progress">
+                    <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 25%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <p id="status-message" class="mt-2 text-muted"></p>
+            </div>
+            
+            <!-- Final Report Link -->
+            <div id="final-report-link" class="mt-4" style="display: none;">
+                <h5>Relatório Final</h5>
+                <a href="" id="report-url" class="btn btn-success" target="_blank">Ver Relatório Final</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('upload-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const formData = new FormData(form);
+    const progressBarContainer = document.getElementById('processing-progress');
+    const progressBar = document.getElementById('progress-bar');
+    const statusMessage = document.getElementById('status-message');
+    const finalReportLink = document.getElementById('final-report-link');
+
+    progressBarContainer.style.display = 'block';
+    finalReportLink.style.display = 'none';
+    progressBar.style.width = '10%';
+    statusMessage.textContent = 'Carregando vídeo...';
+
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.task_id) {
+            statusMessage.textContent = 'Processamento iniciado. Aguarde...';
+            pollStatus(data.task_id);
+        } else {
+            statusMessage.textContent = 'Erro ao iniciar o processamento.';
+            progressBar.style.width = '0%';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        statusMessage.textContent = 'Ocorreu um erro inesperado.';
+        progressBar.style.width = '0%';
+    });
+});
+
+function pollStatus(taskId) {
+    const progressBar = document.getElementById('progress-bar');
+    const statusMessage = document.getElementById('status-message');
+    const finalReportLink = document.getElementById('final-report-link');
+    const reportUrl = document.getElementById('report-url');
+
+    const interval = setInterval(() => {
+        fetch(`/status/${taskId}`)
+            .then(response => response.json())
+            .then(data => {
+                statusMessage.textContent = data.message || 'Processando...';
+                
+                let progress = 0;
+                if (data.status === 'queued') progress = 10;
+                if (data.status === 'processing') progress = 40 + (Math.random() * 20); // Simulate progress
+                if (data.status === 'completed' || data.status === 'failed') progress = 100;
+                
+                progressBar.style.width = `${progress}%`;
+                
+                if (data.status === 'completed') {
+                    clearInterval(interval);
+                    progressBar.classList.remove('progress-bar-animated');
+                    progressBar.classList.add('bg-success');
+                    statusMessage.textContent = 'Processamento Concluído!';
+                    reportUrl.href = data.report_url;
+                    finalReportLink.style.display = 'block';
+                } else if (data.status === 'failed') {
+                    clearInterval(interval);
+                    progressBar.classList.remove('progress-bar-animated');
+                    progressBar.classList.add('bg-danger');
+                    statusMessage.textContent = `Erro: ${data.message}`;
+                }
+            })
+            .catch(error => {
+                console.error('Polling error:', error);
+                clearInterval(interval);
+                statusMessage.textContent = 'Erro ao obter o status do processamento.';
+                progressBar.style.width = '0%';
+            });
+    }, 2000);
+}
+</script>
+{% endblock %} 
