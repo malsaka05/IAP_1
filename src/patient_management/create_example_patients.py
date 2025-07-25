@@ -423,7 +423,7 @@ async def main():
     
     # Create different patient profiles
     patients = [
-        ("Eduardo", generator.create_eduardo_patient_record()),
+        # Eduardo removed - use actual patient JSON files instead of hardcoded data
         ("Carlos (Alto Risco)", create_high_risk_patient()),
         ("Ana (Baixo Risco)", create_low_risk_patient())
     ]
@@ -441,7 +441,7 @@ async def main():
         
         # Save report
         reports_dir = Path("./data/reports")
-        report_path = reports_dir / f"pre_consulta_{patient.demographics.full_name.lower().replace(' ', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+        report_path = reports_dir / f"pre_consulta_{patient.demographics.full_name.lower().replace(' ', '_')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
         
         with open(report_path, 'w', encoding='utf-8') as f:
             f.write(report)

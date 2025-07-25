@@ -79,50 +79,36 @@ class MedicalKnowledgePipeline:
         
         self.rag_instance = None
         
+    async def initialize(self):
+        """Initialize the medical knowledge pipeline (alias for initialize_rag)"""
+        await self.initialize_rag()
+        
     async def initialize_rag(self) -> LightRAG:
         """Initialize LightRAG instance with native Ollama integration."""
         try:
             # Native LightRAG embedding function
             async def embedding_func(texts: list[str]) -> list[list[float]]:
-                result = await ollama_embed(texts, embed_model=self.embedding_model)
+                result = await ollama_embed(texts, embed_model=self.embedding_model, host="http://localhost:11434")
                 # Convert numpy arrays to lists if needed
                 if hasattr(result, 'tolist'):
                     return result.tolist()
                 return result
             
-            # Native LightRAG LLM function with Portuguese medical context
-            async def llm_model_func(
-                prompt, 
-                system_prompt=None, 
-                history_messages=[], 
-                **kwargs
-            ) -> str:
-                # Enhanced system prompt for Brazilian Portuguese medical context
-                enhanced_system_prompt = (
-                    "Você é um assistente especializado em psiquiatria forense brasileira. "
-                    "Responda sempre em português brasileiro. Use terminologia médica precisa "
-                    "conforme as diretrizes do Conselho Federal de Medicina (CFM) e da "
-                    "Associação Brasileira de Psiquiatria (ABP). "
-                    "Quando apropriado, cite evidências científicas da literatura médica internacional. "
-                    "Mantenha o foco em avaliação de risco, perícia psiquiátrica e medicina legal."
-                )
-                
-                if system_prompt:
-                    enhanced_system_prompt = f"{enhanced_system_prompt}\n\n{system_prompt}"
-                
-                return await ollama_model_complete(
-                    prompt,
-                    system_prompt=enhanced_system_prompt,
-                    history_messages=history_messages,
-                    model=self.llm_model,
-                    **kwargs
-                )
-            
             # Initialize LightRAG with native Ollama integration
             self.rag_instance = LightRAG(
                 working_dir=str(self.working_dir),
-                llm_model_func=llm_model_func,
+                llm_model_func=ollama_model_complete,  # Use LightRAG's native function directly
                 llm_model_name=self.llm_model,
+                llm_model_kwargs={
+                    "host": "http://localhost:11434",
+                    "options": {
+                        "temperature": 0.1,
+                        "top_p": 0.9,
+                        "top_k": 40,
+                        "repeat_penalty": 1.1,
+                        "num_ctx": 32768
+                    }
+                },
                 embedding_func=EmbeddingFunc(
                     embedding_dim=768,  # nomic-embed-text dimension
                     max_token_size=8192,

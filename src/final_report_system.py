@@ -299,7 +299,7 @@ class FinalReportGenerator:
         # Key queries for medical evidence
         rag_queries = {
             'diagnosis_prognosis': f"Prognóstico e fatores de risco para {patient_record.medical_history.primary_diagnosis}",
-            'medication_effects': f"Efeitos e eficácia da risperidona em esquizofrenia",
+            'medication_effects': f"Efeitos e eficácia das medicações em uso: {', '.join([med['name'] for med in patient_record.medical_history.current_medications])}",
             'substance_interaction': "Interação entre cannabis, álcool e medicamentos antipsicóticos",
             'violence_risk_factors': "Fatores de risco para violência em esquizofrenia",
             'treatment_compliance': "Fatores que afetam aderência ao tratamento em psiquiatria"

@@ -29,12 +29,11 @@ const RootRedirect = () => {
     );
   }
   
-  // Redirect based on authentication status
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  } else {
-    return <Navigate to="/login" replace />;
-  }
+  // Always redirect based on current authentication state
+  // No fallthrough - force a decision
+  return isAuthenticated ? 
+    <Navigate to="/dashboard" replace /> : 
+    <Navigate to="/login" replace />;
 };
 
 const App = () => (

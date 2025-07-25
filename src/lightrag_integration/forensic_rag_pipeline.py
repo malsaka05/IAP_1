@@ -2,11 +2,12 @@
 Forensic RAG Pipeline for Brazilian Portuguese Medical/Legal Documents
 Direct LightRAG integration with dual-level retrieval system
 Uses Ollama with native LightRAG integration for completely local operation
-Extended with patient-specific RAG instances and LGPD compliance
+Enhanced with GDPR/HIPAA-compliant patient data isolation and temporal deletion
 """
 
 import asyncio
 import os
+import shutil
 from typing import List, Dict, Any, Optional, Union
 from pathlib import Path
 from loguru import logger
@@ -27,19 +28,186 @@ from ingestion.document_parser import DocumentParser
 from utils.config import get_lightrag_config
 
 
+class PatientDataManager:
+    """
+    GDPR/HIPAA-compliant patient data manager with temporal deletion
+    Implements Split Learning principles for healthcare data protection
+    """
+    
+    def __init__(self, base_dir: str, encryption_key: Optional[bytes] = None):
+        self.base_dir = Path(base_dir)
+        self.base_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Encryption for patient data
+        if encryption_key is None:
+            self.encryption_key = Fernet.generate_key()
+        else:
+            self.encryption_key = encryption_key
+        self.cipher = Fernet(self.encryption_key)
+        
+        # Patient registry and metadata
+        self.registry_file = self.base_dir / "patient_registry_encrypted.json"
+        self.patient_metadata: Dict[str, Dict] = {}
+        self._load_registry()
+        
+        # Data retention policies (configurable)
+        self.default_retention_days = 2555  # 7 years for medical data (CFM Brazil)
+        self.emergency_deletion_days = 30    # Emergency right to erasure
+        
+    def _encrypt_data(self, data: str) -> str:
+        """Encrypt sensitive data"""
+        return base64.b64encode(
+            self.cipher.encrypt(data.encode('utf-8'))
+        ).decode('utf-8')
+    
+    def _decrypt_data(self, encrypted_data: str) -> str:
+        """Decrypt sensitive data"""
+        return self.cipher.decrypt(
+            base64.b64decode(encrypted_data.encode('utf-8'))
+        ).decode('utf-8')
+    
+    def _load_registry(self):
+        """Load encrypted patient registry"""
+        if self.registry_file.exists():
+            try:
+                with open(self.registry_file, 'r') as f:
+                    encrypted_registry = json.load(f)
+                
+                if "encrypted_data" in encrypted_registry:
+                    decrypted_data = self._decrypt_data(encrypted_registry["encrypted_data"])
+                    self.patient_metadata = json.loads(decrypted_data)
+                else:
+                    # Legacy format, migrate to encrypted
+                    self.patient_metadata = encrypted_registry
+                    self._save_registry()
+                    
+                logger.info(f"Loaded patient registry with {len(self.patient_metadata)} patients")
+            except Exception as e:
+                logger.error(f"Failed to load patient registry: {e}")
+                self.patient_metadata = {}
+        else:
+            self.patient_metadata = {}
+    
+    def _save_registry(self):
+        """Save encrypted patient registry"""
+        try:
+            encrypted_data = self._encrypt_data(json.dumps(self.patient_metadata))
+            with open(self.registry_file, 'w') as f:
+                json.dump({"encrypted_data": encrypted_data}, f)
+        except Exception as e:
+                logger.error(f"Failed to save patient registry: {e}")
+    
+    def generate_patient_id(self, patient_identifier: str) -> str:
+        """Generate anonymized patient ID using hash"""
+        hash_input = f"{patient_identifier}_{self.encryption_key.decode()[:16]}"
+        patient_hash = hashlib.sha256(hash_input.encode()).hexdigest()[:16]
+        return f"patient_{patient_hash}"
+    
+    def register_patient(self, patient_identifier: str, patient_name: str, 
+                        retention_days: Optional[int] = None) -> str:
+        """Register a new patient with data protection compliance"""
+        patient_id = self.generate_patient_id(patient_identifier)
+        retention_days = retention_days or self.default_retention_days
+        
+        if patient_id not in self.patient_metadata:
+            self.patient_metadata[patient_id] = {
+                "encrypted_name": self._encrypt_data(patient_name),
+                "created_date": datetime.now().isoformat(),
+                "last_accessed": datetime.now().isoformat(),
+                "retention_until": (datetime.now() + timedelta(days=retention_days)).isoformat(),
+                "consent_given": True,
+                "data_usage_log": [],
+                "deletion_scheduled": False,
+                "working_directory": str(self.base_dir / patient_id)
+            }
+            self._save_registry()
+            logger.info(f"Registered new patient: {patient_id}")
+        
+        return patient_id
+    
+    def schedule_deletion(self, patient_id: str, deletion_date: Optional[datetime] = None):
+        """Schedule patient data for deletion (GDPR right to erasure)"""
+        if patient_id in self.patient_metadata:
+            if deletion_date is None:
+                deletion_date = datetime.now() + timedelta(days=self.emergency_deletion_days)
+            
+            self.patient_metadata[patient_id]["deletion_scheduled"] = True
+            self.patient_metadata[patient_id]["deletion_date"] = deletion_date.isoformat()
+            self._save_registry()
+            
+            logger.info(f"Scheduled deletion for patient {patient_id} on {deletion_date}")
+    
+    def get_patients_for_deletion(self) -> List[str]:
+        """Get list of patients scheduled for deletion"""
+        now = datetime.now()
+        patients_to_delete = []
+        
+        for patient_id, metadata in self.patient_metadata.items():
+            # Check retention expiry
+            retention_until = datetime.fromisoformat(metadata["retention_until"])
+            if now > retention_until:
+                patients_to_delete.append(patient_id)
+                continue
+            
+            # Check scheduled deletion
+            if metadata.get("deletion_scheduled", False):
+                deletion_date = datetime.fromisoformat(metadata.get("deletion_date"))
+                if now > deletion_date:
+                    patients_to_delete.append(patient_id)
+        
+        return patients_to_delete
+    
+    async def delete_patient_data(self, patient_id: str, force: bool = False) -> bool:
+        """Permanently delete patient data (GDPR compliance)"""
+        if patient_id not in self.patient_metadata and not force:
+            logger.warning(f"Patient {patient_id} not found in registry")
+            return False
+        
+        try:
+            # Delete patient directory
+            patient_dir = Path(self.patient_metadata.get(patient_id, {}).get("working_directory", 
+                                                                           str(self.base_dir / patient_id)))
+            if patient_dir.exists():
+                shutil.rmtree(patient_dir)
+                logger.info(f"Deleted patient directory: {patient_dir}")
+            
+            # Remove from registry
+            if patient_id in self.patient_metadata:
+                del self.patient_metadata[patient_id]
+                self._save_registry()
+            
+            logger.info(f"Permanently deleted all data for patient {patient_id}")
+            return True
+            
+        except Exception as e:
+            logger.error(f"Failed to delete patient data for {patient_id}: {e}")
+            return False
+    
+    def log_data_usage(self, patient_id: str, operation: str, context: str):
+        """Log data usage for compliance auditing"""
+        if patient_id in self.patient_metadata:
+            usage_entry = {
+                "timestamp": datetime.now().isoformat(),
+                "operation": operation,
+                "context": context
+            }
+            self.patient_metadata[patient_id]["data_usage_log"].append(usage_entry)
+            self.patient_metadata[patient_id]["last_accessed"] = datetime.now().isoformat()
+            self._save_registry()
+
+
 class ForensicRAGPipeline:
     """
-    Complete forensic psychiatry RAG pipeline using LightRAG directly as the primary engine
-    Implements dual-level retrieval: low-level (specific entities) and high-level (global themes)
-    Specialized for Brazilian Portuguese medical and legal documents
-    Uses Ollama for completely local operation with patient-specific RAG instances
+    Complete forensic psychiatry RAG pipeline with GDPR/HIPAA compliance
+    Implements dual-level retrieval with proper patient data isolation
+    Uses Split Learning principles to prevent patient data contamination
     """
     
     def __init__(self, 
                  working_dir: Optional[str] = None,
                  llm_model: str = "gemma3:27b",
                  embedding_model: str = "nomic-embed-text",
-                 enable_patient_instances: bool = False,
+                 enable_patient_instances: bool = True,
                  encryption_key: Optional[bytes] = None):
         
         self.config = get_lightrag_config()
@@ -51,26 +219,14 @@ class ForensicRAGPipeline:
         # Initialize document parser
         self.document_parser = DocumentParser()
         
-        # Initialize primary LightRAG instance (general medical knowledge)
+        # Initialize general medical knowledge RAG (shared, persistent)
         self.general_rag = None
         
-        # Patient-specific instances (LGPD compliant)
+        # Patient data manager (GDPR/HIPAA compliant)
         if enable_patient_instances:
-            self.patient_working_dir = Path(self.working_dir) / "patients"
-            self.patient_working_dir.mkdir(parents=True, exist_ok=True)
-            
-            # LGPD Compliance - Patient data encryption
-            if encryption_key is None:
-                self.encryption_key = Fernet.generate_key()
-            else:
-                self.encryption_key = encryption_key
-            
-            self.cipher = Fernet(self.encryption_key)
+            patient_dir = Path(self.working_dir) / "patients"
+            self.patient_manager = PatientDataManager(str(patient_dir), encryption_key)
             self.active_patient_rags: Dict[str, LightRAG] = {}
-            self.patient_metadata: Dict[str, Dict] = {}
-            
-            # Load existing patient registry
-            self._load_patient_registry()
         
         # Processing statistics
         self.stats = {
@@ -83,27 +239,30 @@ class ForensicRAGPipeline:
             'llm_model': llm_model,
             'embedding_model': embedding_model,
             'patient_instances_enabled': enable_patient_instances,
-            'total_patients': len(self.patient_metadata) if enable_patient_instances else 0
+            'total_patients': len(self.patient_manager.patient_metadata) if enable_patient_instances else 0
         }
         
-        logger.info(f"Forensic RAG Pipeline initialized with native LightRAG-Ollama integration")
+        logger.info(f"Forensic RAG Pipeline initialized with GDPR/HIPAA compliance")
         logger.info(f"LLM: {llm_model}, Embedding: {embedding_model}")
         if enable_patient_instances:
-            logger.info(f"Patient-specific instances enabled with LGPD compliance")
+            logger.info(f"Patient data isolation enabled with temporal deletion")
 
     async def initialize_async(self):
         """Initialize the RAG pipeline asynchronously"""
         try:
-            # Initialize general medical knowledge RAG
+            # Initialize general medical knowledge RAG (shared)
+            general_dir = Path(self.working_dir) / "general_medical"
+            general_dir.mkdir(parents=True, exist_ok=True)
+            
             self.general_rag = await self._create_lightrag_instance(
-                working_dir=self.working_dir,
+                working_dir=str(general_dir),
                 instance_name="general_medical"
             )
-            logger.info("General medical RAG instance initialized")
+            logger.info("General medical knowledge RAG initialized")
             
-            # Initialize patient instances if enabled
+            # Cleanup expired patient data
             if self.enable_patient_instances:
-                await self._initialize_patient_instances()
+                await self._cleanup_expired_patients()
                 
         except Exception as e:
             logger.error(f"Failed to initialize RAG pipeline: {e}")
@@ -116,28 +275,27 @@ class ForensicRAGPipeline:
         
         # Native LightRAG embedding function
         async def embedding_func(texts: list[str]) -> list[list[float]]:
-            result = await ollama_embed(texts, embed_model=self.embedding_model)
+            result = await ollama_embed(texts, embed_model=self.embedding_model, host="http://localhost:11434")
             # Convert numpy arrays to lists if needed
             if hasattr(result, 'tolist'):
                 return result.tolist()
             return result
-        
-        # Enhanced Portuguese medical/legal system prompt
-        system_prompt = """Você é um especialista em psiquiatria forense e medicina legal brasileira. 
-        Responda sempre em português brasileiro, usando terminologia médica precisa e considerando 
-        o contexto legal brasileiro. Seja preciso, objetivo e mantenha confidencialidade médica.
-        
-        Diretrizes específicas:
-        - Use terminologia conforme CFM e ABP
-        - Considere aspectos legais brasileiros
-        - Mantenha sigilo profissional
-        - Seja objetivo e científico"""
         
         # Initialize LightRAG with native Ollama integration
         rag = LightRAG(
             working_dir=working_dir,
             llm_model_func=ollama_model_complete,  # Native Ollama LLM function
             llm_model_name=self.llm_model,
+            llm_model_kwargs={
+                "host": "http://localhost:11434",
+                "options": {
+                    "temperature": 0.1,
+                    "top_p": 0.9,
+                    "top_k": 40,
+                    "repeat_penalty": 1.1,
+                    "num_ctx": 32768
+                }
+            },
             embedding_func=EmbeddingFunc(
                 embedding_dim=768,  # nomic-embed-text dimension
                 max_token_size=8192,
@@ -152,8 +310,7 @@ class ForensicRAGPipeline:
             addon_params={
                 "language": "Portuguese",
                 "entity_types": ["PESSOA", "INSTITUIÇÃO", "LOCALIZAÇÃO", "CONDIÇÃO_MÉDICA", 
-                               "MEDICAÇÃO", "PROCEDIMENTO", "CONCEITO_LEGAL", "DATA", "NÚMERO"],
-                "system_prompt": system_prompt
+                               "MEDICAÇÃO", "PROCEDIMENTO", "CONCEITO_LEGAL", "DATA", "NÚMERO"]
             },
             # Enable LLM cache for efficiency
             enable_llm_cache=True,
@@ -447,61 +604,19 @@ class ForensicRAGPipeline:
                 'timestamp': datetime.now().isoformat()
             }
 
-    # ============= PATIENT-SPECIFIC METHODS =============
-    
-    def _generate_patient_id(self, patient_identifier: str) -> str:
-        """Generate anonymized patient ID using hash."""
-        if not self.enable_patient_instances:
-            raise ValueError("Patient instances not enabled")
-        
-        hash_input = f"{patient_identifier}_{self.encryption_key.decode()[:16]}"
-        patient_hash = hashlib.sha256(hash_input.encode()).hexdigest()[:16]
-        return f"patient_{patient_hash}"
-    
-    def _encrypt_data(self, data: str) -> str:
-        """Encrypt sensitive patient data."""
-        return base64.b64encode(
-            self.cipher.encrypt(data.encode('utf-8'))
-        ).decode('utf-8')
-    
-    def _decrypt_data(self, encrypted_data: str) -> str:
-        """Decrypt sensitive patient data."""
-        return self.cipher.decrypt(
-            base64.b64decode(encrypted_data.encode('utf-8'))
-        ).decode('utf-8')
-    
-    def _load_patient_registry(self):
-        """Load existing patient registry."""
-        registry_file = self.patient_working_dir / "patient_registry.json"
-        if registry_file.exists():
-            try:
-                with open(registry_file, 'r', encoding='utf-8') as f:
-                    self.patient_metadata = json.load(f)
-                logger.info(f"Loaded {len(self.patient_metadata)} patient records")
-            except Exception as e:
-                logger.warning(f"Failed to load patient registry: {e}")
-                self.patient_metadata = {}
-    
-    def _save_patient_registry(self):
-        """Save patient registry to disk."""
-        registry_file = self.patient_working_dir / "patient_registry.json"
-        try:
-            with open(registry_file, 'w', encoding='utf-8') as f:
-                json.dump(self.patient_metadata, f, ensure_ascii=False, indent=2)
-        except Exception as e:
-            logger.error(f"Failed to save patient registry: {e}")
+    # ============= PATIENT-SPECIFIC METHODS (GDPR/HIPAA COMPLIANT) =============
     
     async def create_patient_instance(self, 
                                     patient_identifier: str,
                                     patient_name: str,
-                                    initial_documents: Optional[List[Document]] = None) -> str:
+                                    initial_documents: Optional[List[str]] = None) -> str:
         """
-        Create a new patient-specific LightRAG instance.
+        Create a new patient-specific LightRAG instance with GDPR/HIPAA compliance.
         
         Args:
             patient_identifier: Patient's original identifier (will be anonymized)
             patient_name: Patient's name (will be encrypted)
-            initial_documents: Initial patient documents
+            initial_documents: Initial patient documents as text
             
         Returns:
             Anonymized patient ID
@@ -509,15 +624,16 @@ class ForensicRAGPipeline:
         if not self.enable_patient_instances:
             raise ValueError("Patient instances not enabled. Initialize with enable_patient_instances=True")
         
-        patient_id = self._generate_patient_id(patient_identifier)
+        # Register patient with data protection compliance
+        patient_id = self.patient_manager.register_patient(patient_identifier, patient_name)
         
         # Check if patient already exists
-        if patient_id in self.patient_metadata:
-            logger.info(f"Patient {patient_id} already exists")
+        if patient_id in self.active_patient_rags:
+            logger.info(f"Patient {patient_id} RAG instance already active")
             return patient_id
         
         # Create patient-specific working directory
-        patient_dir = self.patient_working_dir / patient_id
+        patient_dir = Path(self.patient_manager.patient_metadata[patient_id]["working_directory"])
         patient_dir.mkdir(parents=True, exist_ok=True)
         
         # Initialize patient-specific LightRAG instance
@@ -526,53 +642,45 @@ class ForensicRAGPipeline:
             instance_name=patient_id
         )
         
-        # Store encrypted patient metadata
-        self.patient_metadata[patient_id] = {
-            "encrypted_name": self._encrypt_data(patient_name),
-            "created_date": datetime.now().isoformat(),
-            "last_accessed": datetime.now().isoformat(),
-            "document_count": 0,
-            "lgpd_consent": True,
-            "data_retention_until": (datetime.now() + timedelta(days=2555)).isoformat(),  # 7 years as per CFM
-            "working_directory": str(patient_dir)
-        }
-        
         # Insert initial documents if provided
         if initial_documents:
-            result = await patient_rag.insert(initial_documents)
-            self.patient_metadata[patient_id]["document_count"] = result.get('successful_insertions', 0)
-            logger.info(f"Inserted {result.get('successful_insertions', 0)} initial documents for patient {patient_id}")
+            await patient_rag.ainsert(initial_documents)
+            logger.info(f"Inserted {len(initial_documents)} initial documents for patient {patient_id}")
         
         # Cache the instance
         self.active_patient_rags[patient_id] = patient_rag
         
-        # Save registry
-        self._save_patient_registry()
+        # Log data usage for compliance
+        self.patient_manager.log_data_usage(
+            patient_id, 
+            "create_instance", 
+            f"Created RAG instance with {len(initial_documents or [])} initial documents"
+        )
         
         # Update stats
-        self.stats['total_patients'] = len(self.patient_metadata)
+        self.stats['total_patients'] = len(self.patient_manager.patient_metadata)
         
         logger.info(f"Created new patient RAG instance: {patient_id}")
         return patient_id
     
     async def get_patient_rag(self, patient_id: str) -> Optional[LightRAG]:
-        """Get or load patient RAG instance."""
+        """Get or load patient RAG instance with usage logging."""
         if not self.enable_patient_instances:
             raise ValueError("Patient instances not enabled")
         
         # Check if already in memory
         if patient_id in self.active_patient_rags:
-            # Update last accessed
-            self.patient_metadata[patient_id]["last_accessed"] = datetime.now().isoformat()
+            # Log access for compliance
+            self.patient_manager.log_data_usage(patient_id, "access", "RAG instance accessed")
             return self.active_patient_rags[patient_id]
         
         # Check if patient exists
-        if patient_id not in self.patient_metadata:
+        if patient_id not in self.patient_manager.patient_metadata:
             logger.warning(f"Patient {patient_id} not found")
             return None
         
         # Load from disk
-        patient_dir = Path(self.patient_metadata[patient_id]["working_directory"])
+        patient_dir = Path(self.patient_manager.patient_metadata[patient_id]["working_directory"])
         
         if not patient_dir.exists():
             logger.error(f"Patient directory not found: {patient_dir}")
@@ -587,9 +695,8 @@ class ForensicRAGPipeline:
         # Cache the instance
         self.active_patient_rags[patient_id] = patient_rag
         
-        # Update last accessed
-        self.patient_metadata[patient_id]["last_accessed"] = datetime.now().isoformat()
-        self._save_patient_registry()
+        # Log data usage for compliance
+        self.patient_manager.log_data_usage(patient_id, "load", "RAG instance loaded from disk")
         
         logger.info(f"Loaded patient RAG instance: {patient_id}")
         return patient_rag
@@ -597,7 +704,7 @@ class ForensicRAGPipeline:
     async def add_patient_documents(self, 
                                    patient_id: str, 
                                    documents: List[Document]) -> Dict[str, Any]:
-        """Add documents to patient-specific RAG with LGPD compliance."""
+        """Add documents to patient-specific RAG with GDPR compliance."""
         if not self.enable_patient_instances:
             return {'error': 'Patient instances not enabled'}
         
@@ -607,29 +714,24 @@ class ForensicRAGPipeline:
                 return {'error': f'Patient {patient_id} not found or accessible'}
             
             # Convert documents to text for LightRAG
-            document_texts = []
-            document_ids = []
-            
-            for doc in documents:
-                document_texts.append(doc.content)
-                document_ids.append(doc.id)
+            document_texts = [doc.content for doc in documents]
             
             # Insert documents into patient RAG
-            await patient_rag.insert(document_texts, ids=document_ids)
+            await patient_rag.ainsert(document_texts)
             
-            # Update metadata
-            if patient_id in self.patient_metadata:
-                current_count = self.patient_metadata[patient_id].get("document_count", 0)
-                self.patient_metadata[patient_id]["document_count"] = current_count + len(documents)
-                self.patient_metadata[patient_id]["last_updated"] = datetime.now().isoformat()
-                self._save_patient_registry()
+            # Log data usage for compliance
+            self.patient_manager.log_data_usage(
+                patient_id, 
+                "add_documents", 
+                f"Added {len(documents)} documents to patient RAG"
+            )
             
             logger.info(f"Added {len(documents)} documents to patient {patient_id}")
             
             return {
                 'patient_id': patient_id,
                 'documents_added': len(documents),
-                'total_documents': self.patient_metadata[patient_id].get("document_count", 0),
+                'status': 'success',
                 'timestamp': datetime.now().isoformat()
             }
             
@@ -637,11 +739,14 @@ class ForensicRAGPipeline:
             logger.error(f"Failed to add documents to patient {patient_id}: {e}")
             return {'error': str(e)}
 
-    async def query_patient_rag(self, 
-                               patient_id: str, 
-                               query: str, 
-                               mode: str = "hybrid") -> Dict[str, Any]:
-        """Query patient-specific RAG with enhanced medical context."""
+    async def query_patient_specific(self, 
+                                   patient_id: str,
+                                   query: str,
+                                   mode: str = "hybrid") -> Dict[str, Any]:
+        """
+        Query patient-specific data in isolation from other patients.
+        This prevents data contamination between patient cases.
+        """
         if not self.enable_patient_instances:
             return {'error': 'Patient instances not enabled'}
         
@@ -650,85 +755,163 @@ class ForensicRAGPipeline:
             if not patient_rag:
                 return {'error': f'Patient {patient_id} not found or accessible'}
             
-            # Enhanced query with patient context
+            # Enhanced query with patient isolation context
             enhanced_query = f"""
-            Contexto: Análise de paciente em psiquiatria forense brasileira.
+            Contexto: Análise EXCLUSIVAMENTE deste paciente específico.
+            IMPORTANTE: Use apenas informações diretamente relacionadas a este caso.
+            NÃO misture dados de outros pacientes.
+            
             Consulta: {query}
             
-            Por favor, responda considerando:
+            Responda considerando apenas:
+            - Dados médicos específicos deste paciente
+            - Histórico legal específico deste caso
+            - Avaliações de risco específicas deste indivíduo
             - Terminologia médica em português brasileiro
-            - Aspectos legais brasileiros relevantes
-            - Confidencialidade médica e LGPD
-            - Precisão científica
             """
             
-            # Use the appropriate retrieval method based on mode
-            if mode == "local":
-                result = await self.query_local_context(enhanced_query, patient_id)
-            elif mode == "global":
-                result = await self.query_global_context(enhanced_query, patient_id)
-            elif mode == "naive":
-                result = await self.query_naive_search(enhanced_query, patient_id)
-            else:  # hybrid (default)
-                result = await self.query_hybrid_retrieval(enhanced_query, patient_id)
+            # Query patient-specific RAG only
+            response = await patient_rag.aquery(
+                enhanced_query,
+                param=QueryParam(
+                    mode=mode,
+                    top_k=20,
+                    max_token_for_text_unit=4000,
+                    max_token_for_global_context=4000,
+                    max_token_for_local_context=4000,
+                    response_type="Multiple Paragraphs"
+                )
+            )
             
-            # Update last accessed
-            if patient_id in self.patient_metadata:
-                self.patient_metadata[patient_id]["last_accessed"] = datetime.now().isoformat()
-                self._save_patient_registry()
+            # Log data usage for compliance
+            self.patient_manager.log_data_usage(
+                patient_id, 
+                "query", 
+                f"Patient-specific query: {query[:100]}..."
+            )
             
-            return result
+            return {
+                'patient_id': patient_id,
+                'response': response,
+                'mode': mode,
+                'timestamp': datetime.now().isoformat(),
+                'data_source': 'patient_specific_only'
+            }
             
         except Exception as e:
             logger.error(f"Patient query failed for {patient_id}: {e}")
             return {'error': str(e)}
 
-    # ============= LGPD COMPLIANCE METHODS =============
-    
-    def _encrypt_patient_data(self, data: str) -> str:
-        """Encrypt patient data for LGPD compliance."""
-        return self.cipher.encrypt(data.encode()).decode()
-    
-    def _decrypt_patient_data(self, encrypted_data: str) -> str:
-        """Decrypt patient data."""
-        return self.cipher.decrypt(encrypted_data.encode()).decode()
-    
-    def _save_patient_registry(self):
-        """Save encrypted patient registry."""
-        if not self.enable_patient_instances:
-            return
-        
-        registry_file = self.patient_working_dir / "patient_registry.json"
-        encrypted_registry = self._encrypt_patient_data(json.dumps(self.patient_metadata))
-        
-        with open(registry_file, 'w') as f:
-            json.dump({"encrypted_data": encrypted_registry}, f)
-    
-    def _load_patient_registry(self):
-        """Load and decrypt patient registry."""
-        if not self.enable_patient_instances:
-            return
-        
-        registry_file = self.patient_working_dir / "patient_registry.json"
-        
-        if registry_file.exists():
-            try:
-                with open(registry_file, 'r') as f:
-                    data = json.load(f)
-                
-                decrypted_data = self._decrypt_patient_data(data["encrypted_data"])
-                self.patient_metadata = json.loads(decrypted_data)
-                
-                logger.info(f"Loaded patient registry with {len(self.patient_metadata)} patients")
-                
-            except Exception as e:
-                logger.error(f"Failed to load patient registry: {e}")
-                self.patient_metadata = {}
-        else:
-            self.patient_metadata = {}
+    async def query_medical_knowledge_only(self, query: str, mode: str = "hybrid") -> Dict[str, Any]:
+        """
+        Query only the general medical knowledge base.
+        This is completely isolated from any patient data.
+        """
+        try:
+            if not self.general_rag:
+                await self.initialize_async()
+            
+            # Enhanced query for general medical knowledge
+            enhanced_query = f"""
+            Contexto: Consulta de conhecimento médico geral.
+            IMPORTANTE: Use apenas conhecimento médico científico geral.
+            NÃO incluir dados específicos de pacientes.
+            
+            Consulta: {query}
+            
+            Responda com base em:
+            - Literatura médica científica
+            - Diretrizes clínicas estabelecidas  
+            - Conhecimento psiquiátrico forense geral
+            - Terminologia médica em português brasileiro
+            """
+            
+            response = await self.general_rag.aquery(
+                enhanced_query,
+                param=QueryParam(
+                    mode=mode,
+                    top_k=20,
+                    max_token_for_text_unit=4000,
+                    max_token_for_global_context=4000,
+                    max_token_for_local_context=4000,
+                    response_type="Multiple Paragraphs"
+                )
+            )
+            
+            return {
+                'response': response,
+                'mode': mode,
+                'timestamp': datetime.now().isoformat(),
+                'data_source': 'general_medical_knowledge_only'
+            }
+            
+        except Exception as e:
+            logger.error(f"General medical knowledge query failed: {e}")
+            return {'error': str(e)}
 
+    async def query_dual_retrieval(self, 
+                                 patient_id: str,
+                                 query: str,
+                                 mode: str = "hybrid") -> Dict[str, Any]:
+        """
+        Dual retrieval: Combine general medical knowledge with patient-specific context.
+        This maintains proper data isolation while providing comprehensive answers.
+        """
+        try:
+            # Get general medical knowledge (no patient data)
+            general_response = await self.query_medical_knowledge_only(query, mode)
+            
+            # Get patient-specific context (isolated)
+            patient_response = await self.query_patient_specific(patient_id, query, mode)
+            
+            if general_response.get('error') or patient_response.get('error'):
+                return {
+                    'error': 'Failed to retrieve dual context',
+                    'general_error': general_response.get('error'),
+                    'patient_error': patient_response.get('error')
+                }
+            
+            # Combine responses while maintaining isolation
+            combined_response = f"""
+            **CONHECIMENTO MÉDICO GERAL:**
+            {general_response['response']}
+            
+            **CONTEXTO ESPECÍFICO DO PACIENTE:**
+            {patient_response['response']}
+            
+            **ANÁLISE INTEGRADA:**
+            A avaliação deve considerar tanto o conhecimento médico científico geral quanto 
+            as características específicas deste caso individual, mantendo sempre a 
+            confidencialidade e precisão das informações.
+            """
+            
+            # Log dual retrieval for compliance
+            self.patient_manager.log_data_usage(
+                patient_id, 
+                "dual_query", 
+                f"Dual retrieval query: {query[:100]}..."
+            )
+            
+            return {
+                'patient_id': patient_id,
+                'response': combined_response,
+                'mode': mode,
+                'timestamp': datetime.now().isoformat(),
+                'data_source': 'dual_retrieval_isolated',
+                'components': {
+                    'general_medical': general_response,
+                    'patient_specific': patient_response
+                }
+            }
+            
+        except Exception as e:
+            logger.error(f"Dual retrieval query failed for {patient_id}: {e}")
+            return {'error': str(e)}
+
+    # ============= DATA PROTECTION COMPLIANCE METHODS =============
+    
     async def delete_patient_data(self, patient_id: str, confirmation: str) -> Dict[str, Any]:
-        """Delete patient data for LGPD compliance (right to erasure)."""
+        """Delete patient data for GDPR compliance (right to erasure)."""
         if not self.enable_patient_instances:
             return {'error': 'Patient instances not enabled'}
         
@@ -740,49 +923,75 @@ class ForensicRAGPipeline:
             if patient_id in self.active_patient_rags:
                 del self.active_patient_rags[patient_id]
             
-            # Remove metadata
-            if patient_id in self.patient_metadata:
-                del self.patient_metadata[patient_id]
+            # Delete patient data through manager
+            success = await self.patient_manager.delete_patient_data(patient_id)
             
-            # Delete patient directory
-            patient_dir = self.patient_working_dir / patient_id
-            if patient_dir.exists():
-                import shutil
-                shutil.rmtree(patient_dir)
-            
-            # Save updated registry
-            self._save_patient_registry()
-            
-            logger.info(f"Deleted all data for patient {patient_id} (LGPD compliance)")
-            
-            return {
-                'patient_id': patient_id,
-                'deleted': True,
-                'timestamp': datetime.now().isoformat()
-            }
+            if success:
+                # Update stats
+                self.stats['total_patients'] = len(self.patient_manager.patient_metadata)
+                
+                return {
+                    'patient_id': patient_id,
+                    'deleted': True,
+                    'timestamp': datetime.now().isoformat(),
+                    'compliance': 'GDPR_right_to_erasure'
+                }
+            else:
+                return {'error': f'Failed to delete patient data for {patient_id}'}
             
         except Exception as e:
             logger.error(f"Failed to delete patient data for {patient_id}: {e}")
             return {'error': str(e)}
 
-    def export_patient_data(self, patient_id: str) -> Dict[str, Any]:
-        """Export patient data for LGPD compliance (right to portability)."""
+    def schedule_patient_deletion(self, patient_id: str, deletion_date: Optional[datetime] = None) -> Dict[str, Any]:
+        """Schedule patient data for deletion (GDPR right to erasure)."""
         if not self.enable_patient_instances:
             return {'error': 'Patient instances not enabled'}
         
         try:
-            if patient_id not in self.patient_metadata:
-                return {'error': f'Patient {patient_id} not found'}
+            self.patient_manager.schedule_deletion(patient_id, deletion_date)
             
-            # Prepare export data
-            export_data = {
+            return {
                 'patient_id': patient_id,
-                'metadata': self.patient_metadata[patient_id],
-                'export_timestamp': datetime.now().isoformat(),
-                'data_location': str(self.patient_working_dir / patient_id)
+                'deletion_scheduled': True,
+                'deletion_date': deletion_date.isoformat() if deletion_date else 'emergency_30_days',
+                'timestamp': datetime.now().isoformat()
             }
             
-            return export_data
+        except Exception as e:
+            logger.error(f"Failed to schedule deletion for {patient_id}: {e}")
+            return {'error': str(e)}
+
+    def export_patient_data(self, patient_id: str) -> Dict[str, Any]:
+        """Export patient data for GDPR compliance (right to portability)."""
+        if not self.enable_patient_instances:
+            return {'error': 'Patient instances not enabled'}
+        
+        try:
+            # Get basic export data from manager
+            export_data = self.patient_manager.patient_metadata.get(patient_id, {})
+            
+            if not export_data:
+                return {'error': f'Patient {patient_id} not found'}
+            
+            # Prepare comprehensive export
+            full_export = {
+                'patient_id': patient_id,
+                'metadata': export_data,
+                'data_usage_log': export_data.get('data_usage_log', []),
+                'export_timestamp': datetime.now().isoformat(),
+                'data_location': export_data.get('working_directory'),
+                'compliance_note': 'GDPR Article 20 - Right to data portability'
+            }
+            
+            # Log export for compliance
+            self.patient_manager.log_data_usage(
+                patient_id, 
+                "export", 
+                "Patient data exported for GDPR compliance"
+            )
+            
+            return full_export
             
         except Exception as e:
             logger.error(f"Failed to export patient data for {patient_id}: {e}")
@@ -794,7 +1003,7 @@ class ForensicRAGPipeline:
         """Initialize patient RAG instances from registry."""
         for patient_id in self.patient_metadata:
             try:
-                patient_dir = self.patient_working_dir / patient_id
+                patient_dir = self.patient_manager.base_dir / patient_id
                 if patient_dir.exists():
                     # Don't load immediately, load on-demand for memory efficiency
                     logger.info(f"Patient instance {patient_id} ready for loading")
@@ -815,7 +1024,7 @@ class ForensicRAGPipeline:
             },
             'system_info': {
                 'working_directory': self.working_dir,
-                'patient_directory': str(self.patient_working_dir) if self.enable_patient_instances else None,
+                'patient_directory': str(self.patient_manager.base_dir) if self.enable_patient_instances else None,
                 'encryption_enabled': self.enable_patient_instances,
                 'native_ollama_integration': True
             }
@@ -849,7 +1058,7 @@ class ForensicRAGPipeline:
             # Check patient instances
             if self.enable_patient_instances:
                 health_status['patient_instances'] = True
-                health_status['encryption'] = self.cipher is not None
+                health_status['encryption'] = self.patient_manager.cipher is not None
             
             # Overall status
             critical_checks = [
@@ -891,13 +1100,38 @@ class ForensicRAGPipeline:
             'remaining_active': len(self.active_patient_rags)
         }
 
+    async def _cleanup_expired_patients(self):
+        """Cleanup patient data based on retention policies."""
+        patients_to_delete = self.patient_manager.get_patients_for_deletion()
+        deleted_count = 0
+        
+        for patient_id in patients_to_delete:
+            logger.info(f"Attempting to delete expired patient data for {patient_id}")
+            success = await self.patient_manager.delete_patient_data(patient_id, force=True)
+            if success:
+                deleted_count += 1
+                logger.info(f"Successfully deleted patient data for {patient_id}")
+                
+                # Remove from active instances if present
+                if patient_id in self.active_patient_rags:
+                    del self.active_patient_rags[patient_id]
+            else:
+                logger.warning(f"Failed to delete patient data for {patient_id}")
+        
+        if deleted_count > 0:
+            # Update stats
+            self.stats['total_patients'] = len(self.patient_manager.patient_metadata)
+            logger.info(f"Completed cleanup of {deleted_count} expired patient instances")
+        else:
+            logger.info("No expired patient instances found for cleanup")
+
 
 # ============= CONVENIENCE FUNCTIONS =============
 
 async def create_forensic_pipeline(working_dir: Optional[str] = None,
                                  llm_model: str = "gemma3:27b",
                                  embedding_model: str = "nomic-embed-text",
-                                 enable_patients: bool = False) -> ForensicRAGPipeline:
+                                 enable_patients: bool = True) -> ForensicRAGPipeline:
     """Create and initialize a forensic RAG pipeline with native Ollama integration."""
     
     pipeline = ForensicRAGPipeline(

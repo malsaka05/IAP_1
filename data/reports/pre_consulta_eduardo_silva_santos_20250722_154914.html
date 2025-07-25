@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório Pré-Consulta - Avaliação Preliminar</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; color: #333; }
+        .header { background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #007cba; }
+        .section { margin: 30px 0; }
+        .subsection { margin: 20px 0; padding: 15px; background-color: #fafafa; border-radius: 5px; }
+        .patient-info { background-color: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .legal-info { background-color: #fff3e0; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .medical-info { background-color: #f3e5f5; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .risk-info { background-color: #ffebee; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .recommendations { background-color: #e8f5e8; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .evidence-link { color: #007cba; text-decoration: none; font-weight: bold; }
+        .evidence-link:hover { text-decoration: underline; }
+        .highlight { background-color: #fff176; padding: 2px 4px; border-radius: 3px; }
+        .risk-alto { color: #d32f2f; font-weight: bold; }
+        .risk-moderado { color: #f57c00; font-weight: bold; }
+        .risk-baixo { color: #388e3c; font-weight: bold; }
+        .warning { background-color: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .info { background-color: #d1ecf1; border: 1px solid #bee5eb; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .medication-item { margin: 10px 0; padding: 10px; border-left: 4px solid #007cba; background-color: #f8f9fa; }
+        .charge-item { margin: 10px 0; padding: 10px; border-left: 4px solid #f57c00; background-color: #fff3e0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 RELATÓRIO PRÉ-CONSULTA - AVALIAÇÃO PRELIMINAR</h1>
+        <p><strong>📊 Tipo:</strong> Pré-Consulta</p>
+        <p><strong>👤 Paciente ID:</strong> af4729b9-f0b0-4c4c-864c-a290b29553f6</p>
+        <p><strong>📅 Última Modificação:</strong> 22/07/2025</p>
+        <p><strong>📁 Arquivo:</strong> pre_consulta_eduardo_silva_santos_20250722_154638.md</p>
+        <p><strong>🏥 Sistema:</strong> V2RT 0.2 - Sistema Forense</p>
+    </div>
+    
+    <div class="section patient-info">
+        <h2>👤 1. IDENTIFICAÇÃO DO PACIENTE</h2>
+        <table>
+            <tr><th>Campo</th><th>Informação</th></tr>
+            <tr><td><strong>Nome Completo</strong></td><td>Eduardo Silva Santos</td></tr>
+            <tr><td><strong>Data de Nascimento</strong></td><td>12/06/1981</td></tr>
+            <tr><td><strong>Idade</strong></td><td>42 anos</td></tr>
+            <tr><td><strong>CPF</strong></td><td>123.456.789-01</td></tr>
+            <tr><td><strong>RG</strong></td><td>12.345.678-9</td></tr>
+            <tr><td><strong>Endereço</strong></td><td>Rua das Flores, 123 - Centro, Suzano/SP - CEP: 08674-000</td></tr>
+            <tr><td><strong>Estado Civil</strong></td><td>União estável (separado)</td></tr>
+            <tr><td><strong>Escolaridade</strong></td><td>Ensino Fundamental Completo</td></tr>
+            <tr><td><strong>Profissão</strong></td><td>Motorista de ônibus (afastado)</td></tr>
+            <tr><td><strong>Contato de Emergência</strong></td><td>Maria Silva Santos (mãe) - (11) 99999-1234</td></tr>
+        </table>
+    </div>
+    
+    <div class="section legal-info">
+        <h2>⚖️ 2. SITUAÇÃO LEGAL ATUAL</h2>
+        <div class="subsection">
+            <p><strong>Status Legal:</strong> <span class="highlight">Liberdade assistida com tratamento compulsório</span></p>
+            <p><strong>Processo:</strong> 0001234-56.2015.8.26.0602</p>
+            <p><strong>Vara:</strong> 2ª Vara Criminal de Suzano</p>
+        </div>
+        
+        <h3>2.1 Histórico Criminal</h3>
+        
+        <div class="charge-item" id="charge_0">
+            <strong>Acusação:</strong> Lesão corporal dolosa contra ascendente<br>
+            <strong>Data:</strong> 15/03/2015<br>
+            <strong>Detalhes:</strong> Agressão física contra a mãe em episódio psicótico<br>
+            <strong>Desfecho:</strong> Suspensão condicional do processo<br>
+            <strong>Artigo:</strong> <a href="#legal_reference_0" class="evidence-link">Art. 129, §9º c/c Art. 61, II, 'e' do CP</a>
+        </div>
+        
+        <h3>2.2 Determinações Judiciais Ativas</h3>
+        
+        <div class="info">
+            <strong>Determinação:</strong> Tratamento ambulatorial compulsório<br>
+            <strong>Data:</strong> 10/06/2015<br>
+            <strong>Duração:</strong> Indeterminado<br>
+            <strong>Exigência:</strong> Tratamento no CAPS de Suzano<br>
+            <strong>Status:</strong> <span class="highlight">Ativo</span>
+        </div>
+        
+    </div>
+    
+    <div class="section medical-info">
+        <h2>🏥 3. HISTÓRIA MÉDICA E PSIQUIÁTRICA</h2>
+        
+        <h3>3.1 Diagnósticos</h3>
+        <div class="subsection">
+            <p><strong>Diagnóstico Principal:</strong> <span class="highlight">F20.0 - Esquizofrenia Paranoide</span></p>
+            <p><strong>Diagnósticos Secundários:</strong></p>
+            <ul>
+        <li>F10.2 - Síndrome de dependência do álcool</li><li>F12.2 - Síndrome de dependência de canabinoides</li><li>F17.2 - Síndrome de dependência da nicotina</li>
+            </ul>
+            <p><strong>Idade de Início dos Sintomas:</strong> 7 anos</p>
+        </div>
+        
+        <h3>3.2 Informações Clínicas sobre o Diagnóstico Principal</h3>
+        <div class="info">
+            <p>Erro ao obter informações sobre o diagnóstico.</p>
+        </div>
+        
+        <h3>3.3 Medicações Atuais</h3>
+        
+        <div class="medication-item" id="medication_0">
+            <strong>Risperidona</strong><br>
+            <strong>Dosagem:</strong> 6mg/dia<br>
+            <strong>Frequência:</strong> 2x ao dia (manhã e noite)<br>
+            <strong>Início:</strong> 25/03/2015<br>
+            <strong>Prescritor:</strong> Dr. Carlos Mendes - CAPS Suzano<br>
+            <strong>Aderência:</strong> <span class="highlight">Boa aderência</span>
+        </div>
+        
+        <div class="medication-item" id="medication_1">
+            <strong>Clonazepam</strong><br>
+            <strong>Dosagem:</strong> 2mg/dia<br>
+            <strong>Frequência:</strong> 1x ao dia (noite)<br>
+            <strong>Início:</strong> 01/12/2018<br>
+            <strong>Prescritor:</strong> Dr. Carlos Mendes - CAPS Suzano<br>
+            <strong>Aderência:</strong> <span class="highlight">Boa aderência</span>
+        </div>
+        
+        <h3>3.4 Informações sobre Medicações</h3>
+        <div class="info">
+            <p>Erro ao obter informações sobre medicações.</p>
+        </div>
+        
+        <h3>3.5 Histórico de Internações</h3>
+        <table>
+            <tr><th>Data</th><th>Duração</th><th>Local</th><th>Motivo</th><th>Condições de Alta</th></tr>
+        
+            <tr>
+                <td>20/03/2015</td>
+                <td>7 dias</td>
+                <td>Hospital das Clínicas de Suzano</td>
+                <td>Episódio psicótico agudo pós-agressão</td>
+                <td>Estável com medicação</td>
+            </tr>
+            
+            <tr>
+                <td>12/11/2018</td>
+                <td>5 dias</td>
+                <td>CAPS III Suzano</td>
+                <td>Descompensação psicótica por interrupção da medicação</td>
+                <td>Estável, retorno ao acompanhamento ambulatorial</td>
+            </tr>
+            
+        </table>
+        
+        <h3>3.6 Histórico de Uso de Substâncias</h3>
+        
+        <div class="warning">
+            <strong>Substância:</strong> Álcool<br>
+            <strong>Status:</strong> Uso ativo<br>
+            <strong>Padrão:</strong> Finais de semana<br>
+            <strong>Idade de Início:</strong> 17 anos<br>
+            <strong>Anos de Uso:</strong> 25 anos<br>
+        <strong>Quantidade:</strong> 5 latas de cerveja por sessão<br>
+        </div>
+        
+        <div class="warning">
+            <strong>Substância:</strong> Cannabis<br>
+            <strong>Status:</strong> Uso diário<br>
+            <strong>Padrão:</strong> 3 baseados por dia<br>
+            <strong>Idade de Início:</strong> 19 anos<br>
+            <strong>Anos de Uso:</strong> 23 anos<br>
+        
+        </div>
+        
+        <div class="warning">
+            <strong>Substância:</strong> Tabaco<br>
+            <strong>Status:</strong> Uso diário<br>
+            <strong>Padrão:</strong> 1 maço por dia<br>
+            <strong>Idade de Início:</strong> 17 anos<br>
+            <strong>Anos de Uso:</strong> 25 anos<br>
+        
+        </div>
+        
+        <h3>3.7 Análise do Uso de Substâncias</h3>
+        <div class="warning">
+            <p>Erro ao analisar uso de substâncias.</p>
+        </div>
+    </div>
+    
+    <div class="section risk-info">
+        <h2>⚠️ 4. AVALIAÇÃO DE RISCO PRELIMINAR</h2>
+        
+        <h3>4.1 Classificação de Risco</h3>
+        <table>
+            <tr><th>Tipo de Risco</th><th>Nível</th></tr>
+            <tr>
+                <td><strong>Risco de Violência</strong></td>
+                <td><span class="risk-moderado">Moderado</span></td>
+            </tr>
+            <tr>
+                <td><strong>Risco de Uso de Substâncias</strong></td>
+                <td><span class="risk-alto">Alto</span></td>
+            </tr>
+            <tr>
+                <td><strong>Risco de Suicídio</strong></td>
+                <td><span class="risk-baixo">Baixo</span></td>
+            </tr>
+        </table>
+        
+        <h3>4.2 Fatores de Risco Identificados</h3>
+        <ul>
+        <li><strong>Histórico de agressão a familiar</strong></li><li><strong>Uso diário de cannabis</strong></li><li><strong>Uso regular de álcool</strong></li><li><strong>Isolamento social</strong></li><li><strong>Dependência financeira</strong></li><li><strong>Sintomas psicóticos persistentes (alucinações auditivas e visuais)</strong></li>
+        </ul>
+        
+        <h3>4.3 Fatores de Proteção</h3>
+        <ul>
+        <li><strong>Boa aderência à medicação</strong></li><li><strong>Suporte familiar (mãe)</strong></li><li><strong>Acompanhamento regular no CAPS</strong></li><li><strong>Ausência de tentativas de suicídio</strong></li><li><strong>Insight parcial sobre a doença</strong></li><li><strong>Motivação para parar com vícios</strong></li>
+        </ul>
+        
+        <h3>4.4 Análise Detalhada dos Fatores de Risco</h3>
+        <div class="warning">
+            <p>Fatores de risco identificados requerem monitoramento cuidadoso. O uso de substâncias 
+            aumenta significativamente o risco de descompensação psicótica e comportamento violento. 
+            O histórico de agressão, mesmo em contexto psicótico, é fator preditivo importante. 
+            Estratégias de manejo incluem educação familiar, grupos de apoio e tratamento integrado.</p>
+        </div>
+    </div>
+    
+    <div class="section recommendations">
+        <h2>💡 5. PONTOS DE ATENÇÃO PARA A CONSULTA</h2>
+        
+        <h3>5.1 Questões Prioritárias</h3>
+        <div class="info">
+            <ol>
+                <li><strong>Avaliação da eficácia do tratamento atual</strong> - <a href="#medication_0" class="evidence-link">Verificar controle dos sintomas psicóticos</a></li>
+                <li><strong>Investigação do uso de substâncias</strong> - Impacto na adesão e estabilidade clínica</li>
+                <li><strong>Avaliação do risco de violência</strong> - Considerando histórico e fatores atuais</li>
+                <li><strong>Aderência medicamentosa</strong> - Confirmar uso correto das medicações</li>
+                <li><strong>Suporte social</strong> - Avaliar adequação do apoio familiar e comunitário</li>
+            </ol>
+        </div>
+        
+        <h3>5.2 Instrumentos Recomendados</h3>
+        <table>
+            <tr><th>Instrumento</th><th>Objetivo</th><th>Referência</th></tr>
+            <tr><td><strong>HCR-20</strong></td><td>Avaliação estruturada de risco de violência</td><td><a href="#hcr20_info" class="evidence-link">[Manual HCR-20]</a></td></tr>
+            <tr><td><strong>PANSS</strong></td><td>Escala para síndrome positiva e negativa</td><td><a href="#panss_info" class="evidence-link">[Escala PANSS]</a></td></tr>
+            <tr><td><strong>AUDIT</strong></td><td>Questionário para identificação de problemas com álcool</td><td><a href="#audit_info" class="evidence-link">[AUDIT-OMS]</a></td></tr>
+            <tr><td><strong>ASSIST</strong></td><td>Triagem para uso de álcool, tabaco e outras substâncias</td><td><a href="#assist_info" class="evidence-link">[ASSIST-OMS]</a></td></tr>
+        </table>
+        
+        <h3>5.3 Exames Complementares Sugeridos</h3>
+        <ul>
+            <li>Dosagem sérica de risperidona (verificar níveis terapêuticos)</li>
+            <li>Hemograma completo e função hepática (monitoramento medicamentoso)</li>
+            <li>Eletrocardiograma (efeitos da risperidona)</li>
+            <li>Toxicológico urinário (confirmação do uso de substâncias)</li>
+        </ul>
+    </div>
+    
+    <div class="section recommendations">
+        <h2>📋 6. RECOMENDAÇÕES PRELIMINARES</h2>
+        
+        <h3>6.1 Manejo Clínico</h3>
+        <div class="info">
+            <ol>
+                <li><strong>Manutenção do tratamento antipsicótico</strong> com ajustes se necessário</li>
+                <li><strong>Abordagem do uso de substâncias</strong> - Considerar programa de redução de danos</li>
+                <li><strong>Fortalecimento da rede de apoio</strong> - Envolvimento da família no tratamento</li>
+                <li><strong>Monitoramento rigoroso</strong> da aderência medicamentosa</li>
+            </ol>
+        </div>
+        
+        <h3>6.2 Considerações Legais</h3>
+        <div class="warning">
+            <ol>
+                <li><strong>Continuidade do acompanhamento compulsório</strong> parece apropriada</li>
+                <li><strong>Reavaliação periódica</strong> da capacidade civil e imputabilidade</li>
+                <li><strong>Documentação detalhada</strong> para relatório ao judiciário</li>
+            </ol>
+        </div>
+        
+        <h3>6.3 Intervenções Psicossociais</h3>
+        <div class="info">
+            <ol>
+                <li><strong>Terapia ocupacional</strong> para retomada de atividades produtivas</li>
+                <li><strong>Grupos de apoio</strong> para familiares de pessoas com esquizofrenia</li>
+                <li><strong>Programa de reabilitação psicossocial</strong> no CAPS</li>
+            </ol>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>🔮 7. PROGNÓSTICO E EXPECTATIVAS</h2>
+        
+        <p>Com base no histórico apresentado, o paciente demonstra:</p>
+        
+        <h3>Aspectos Positivos:</h3>
+        <ul>
+            <li>Boa aderência ao tratamento medicamentoso</li>
+            <li>Suporte familiar presente e estável</li>
+            <li>Acompanhamento regular no serviço especializado</li>
+            <li>Insight parcial sobre a condição</li>
+        </ul>
+        
+        <h3>Desafios:</h3>
+        <ul>
+            <li>Uso persistente de substâncias psicoativas</li>
+            <li>Isolamento social e perda de vínculos laborais</li>
+            <li>Dependência financeira</li>
+            <li>Sintomas residuais persistentes</li>
+        </ul>
+        
+        <p><strong>Prognóstico:</strong> <span class="highlight">Reservado a bom</span>, condicionado ao controle do uso de substâncias e manutenção da aderência ao tratamento.</p>
+    </div>
+    
+    <div class="section">
+        <h2>📝 8. CONCLUSÃO PRELIMINAR</h2>
+        
+        <div class="info">
+            <p><strong>Eduardo Silva Santos</strong> apresenta quadro de <strong>F20.0 - Esquizofrenia Paranoide</strong> estabilizada em uso de risperidona, com comorbidade significativa por uso de múltiplas substâncias.</p>
+            
+            <p>O histórico de agressão familiar em 2015 ocorreu em contexto de episódio psicótico agudo, não havendo recidiva desde então.</p>
+            
+            <p>O paciente mantém acompanhamento regular no CAPS Suzano e demonstra boa aderência ao tratamento medicamentoso. Os principais fatores de preocupação incluem o uso diário de cannabis e o consumo regular de álcool, que podem interferir na eficácia do tratamento antipsicótico e aumentar o risco de descompensação.</p>
+            
+            <p><strong>A consulta forense deve focar na:</strong></p>
+            <ul>
+                <li>Avaliação da capacidade atual de discernimento</li>
+                <li>Controle dos sintomas psicóticos</li>
+                <li>Impacto do uso de substâncias</li>
+                <li>Adequação das medidas judiciais vigentes</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>📚 REFERÊNCIAS E EVIDÊNCIAS</h2>
+        
+        <div id="hcr20_info" class="subsection">
+            <h4>HCR-20 - Manual de Avaliação de Risco de Violência</h4>
+            <p><strong>Fonte:</strong> Webster, Douglas, Eaves & Hart (1997)<br>
+            <strong>Descrição:</strong> Instrumento estruturado para avaliação de risco de violência em contexto forense<br>
+            <strong>Aplicação:</strong> Avaliação de fatores históricos, clínicos e de gestão de risco</p>
+        </div>
+        
+        <div id="panss_info" class="subsection">
+            <h4>PANSS - Positive and Negative Syndrome Scale</h4>
+            <p><strong>Fonte:</strong> Kay, Fiszbein & Opler (1987)<br>
+            <strong>Descrição:</strong> Escala para avaliação de sintomas positivos e negativos da esquizofrenia<br>
+            <strong>Aplicação:</strong> Monitoramento da evolução clínica e resposta ao tratamento</p>
+        </div>
+        
+        <div id="audit_info" class="subsection">
+            <h4>AUDIT - Alcohol Use Disorders Identification Test</h4>
+            <p><strong>Fonte:</strong> Organização Mundial da Saúde<br>
+            <strong>Descrição:</strong> Instrumento de triagem para problemas relacionados ao álcool<br>
+            <strong>Aplicação:</strong> Identificação de padrões de uso problemático de álcool</p>
+        </div>
+        
+        <div id="assist_info" class="subsection">
+            <h4>ASSIST - Alcohol, Smoking and Substance Involvement Screening Test</h4>
+            <p><strong>Fonte:</strong> Organização Mundial da Saúde<br>
+            <strong>Descrição:</strong> Teste de triagem para uso de substâncias psicoativas<br>
+            <strong>Aplicação:</strong> Avaliação do padrão de uso e risco associado a diversas substâncias</p>
+        </div>
+        
+        <div id="legal_reference_0" class="subsection">
+            <h4>Referência Legal: Art. 129, §9º c/c Art. 61, II, 'e' do CP</h4>
+            <p><strong>Artigo:</strong> Art. 129, §9º c/c Art. 61, II, 'e' do CP<br>
+            <strong>Descrição:</strong> Lesão corporal dolosa contra ascendente<br>
+            <strong>Contexto:</strong> Agressão física contra a mãe em episódio psicótico</p>
+        </div>
+        
+    </div>
+    
+    <footer style="margin-top: 50px; padding-top: 20px; border-top: 2px solid #007cba; color: #666;">
+        <p><strong>📄 Relatório gerado automaticamente pelo Sistema V2RT 0.2</strong></p>
+        <p><strong>📅 Data de geração:</strong> 22/07/2025 15:46:38</p>
+        <p><strong>🔧 Versão:</strong> 1.0 - Relatório Pré-Consulta Aprimorado</p>
+        <p><em>Este relatório contém informações preliminares baseadas nos dados disponíveis e deve ser complementado pela avaliação clínica presencial.</em></p>
+    </footer>
+</body>
+</html>
+        

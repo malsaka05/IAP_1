@@ -8,16 +8,31 @@ import { Search, FileText, User, Video, AlertCircle, RefreshCw } from 'lucide-re
 import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import VideoUpload from '@/components/VideoUpload';
+import ReportGenerationProgress from '@/components/ReportGenerationProgress';
 import { patientsAPI, Patient, formatRiskLevel, getRiskColor } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
 
-const PatientDashboard = () => {
+const PatientDashboard: React.FC = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState('');
   const [patients, setPatients] = useState<Patient[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedPatient, setSelectedPatient] = useState<string | null>(null);
-  const [uploadCompleted, setUploadCompleted] = useState<{[key: string]: boolean}>({});
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [uploadCompleted, setUploadCompleted] = useState<Record<string, boolean>>({});
+
+  // Early return if user is not available (during logout transitions)
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Fetch patients from API
   useEffect(() => {
@@ -217,7 +232,7 @@ const PatientDashboard = () => {
                 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Pre-consultation report option */}
-                  {selectedPatientData.has_pre_consultation && (
+                  {selectedPatientData.has_pre_consultation ? (
                     <Card className="cursor-pointer hover:shadow-md transition-shadow">
                       <CardHeader>
                         <CardTitle className="flex items-center space-x-2">
@@ -237,6 +252,28 @@ const PatientDashboard = () => {
                         </Button>
                       </CardContent>
                     </Card>
+                  ) : (
+                    <ReportGenerationProgress
+                      patientId={selectedPatient}
+                      patientName={selectedPatientData.demographics.full_name}
+                      onComplete={() => {
+                        // Refresh patients data to update report status
+                        const refreshPatients = async () => {
+                          try {
+                            const response = await patientsAPI.getAll();
+                            setPatients(response.patients);
+                            toast({
+                              title: "Relatório gerado",
+                              description: "O relatório pré-consulta foi gerado com sucesso!",
+                            });
+                          } catch (error) {
+                            console.error('Error refreshing patients:', error);
+                          }
+                        };
+                        refreshPatients();
+                      }}
+                      onViewReport={() => handleViewReport(selectedPatient, 'pre')}
+                    />
                   )}
                   
                   {/* Video upload or final report option */}

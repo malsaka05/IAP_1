@@ -1,52 +1,46 @@
 # RELATÓRIO PRÉ-CONSULTA PSIQUIÁTRICA FORENSE
 
-**Data de Geração:** 24/06/2025 19:04
+**Data de Geração:** 22/07/2025 15:46
 **Sistema:** V2RT - Sistema Integrado de Psiquiatria Forense
-**Paciente:** Carlos Roberto Lima
+**Paciente:** Eduardo Silva Santos
 
 ---
 
 ## 1. IDENTIFICAÇÃO DO PACIENTE
 
-**Nome Completo:** Carlos Roberto Lima
-**Data de Nascimento:** 22/09/1985
-**Idade:** 38 anos
-**CPF:** 987.654.321-00
-**RG:** 98.765.432-1
-**Endereço:** Rua Santos Dumont, 456 - Jardim Paulista, São Paulo/SP
-**Estado Civil:** Divorciado
-**Escolaridade:** Ensino Médio Incompleto
-**Profissão:** Desempregado
-**Contato de Emergência:** José Lima (irmão) - (11) 98888-5555
+**Nome Completo:** Eduardo Silva Santos
+**Data de Nascimento:** 12/06/1981
+**Idade:** 42 anos
+**CPF:** 123.456.789-01
+**RG:** 12.345.678-9
+**Endereço:** Rua das Flores, 123 - Centro, Suzano/SP - CEP: 08674-000
+**Estado Civil:** União estável (separado)
+**Escolaridade:** Ensino Fundamental Completo
+**Profissão:** Motorista de ônibus (afastado)
+**Contato de Emergência:** Maria Silva Santos (mãe) - (11) 99999-1234
 
 ---
 
 ## 2. SITUAÇÃO LEGAL ATUAL
 
-**Status Legal:** Internação compulsória com medida de segurança
-**Processo:** 0005678-90.2023.8.26.0001
-**Vara:** 1ª Vara de Execuções Criminais de São Paulo
+**Status Legal:** Liberdade assistida com tratamento compulsório
+**Processo:** 0001234-56.2015.8.26.0602
+**Vara:** 2ª Vara Criminal de Suzano
 
 ### 2.1 Histórico Criminal
 
-- **Acusação:** Ameaça e lesão corporal grave
-- **Data:** 15/01/2023
-- **Detalhes:** Agressão a vizinho durante episódio psicótico
-- **Desfecho:** Processo em andamento
-- **Artigo:** Art. 147 c/c Art. 129, §1º do CP
-
-- **Acusação:** Porte ilegal de arma
-- **Data:** 20/08/2021
-- **Detalhes:** Encontrado com faca durante abordagem policial
-- **Desfecho:** Condenado a medida de segurança
-- **Artigo:** Art. 19 da Lei 10.826/03
+- **Acusação:** Lesão corporal dolosa contra ascendente
+- **Data:** 15/03/2015
+- **Detalhes:** Agressão física contra a mãe em episódio psicótico
+- **Desfecho:** Suspensão condicional do processo
+- **Artigo:** Art. 129, §9º c/c Art. 61, II, 'e' do CP
 
 ### 2.2 Determinações Judiciais Ativas
 
-- **Determinação:** Internação compulsória e medida de segurança
-- **Data:** 10/02/2023
+- **Determinação:** Tratamento ambulatorial compulsório
+- **Data:** 10/06/2015
 - **Duração:** Indeterminado
-- **Exigência:** Internação em Hospital de Custódia
+- **Exigência:** Tratamento no CAPS de Suzano
 - **Status:** Ativo
 
 ---
@@ -54,136 +48,141 @@
 ## 3. HISTÓRIA MÉDICA E PSIQUIÁTRICA
 
 ### 3.1 Diagnósticos
-**Diagnóstico Principal:** F20.9 - Esquizofrenia Não Especificada
+**Diagnóstico Principal:** F20.0 - Esquizofrenia Paranoide
 
 **Diagnósticos Secundários:**
-- F60.2 - Transtorno de Personalidade Antissocial
 - F10.2 - Síndrome de dependência do álcool
-- F14.2 - Síndrome de dependência de cocaína
+- F12.2 - Síndrome de dependência de canabinoides
+- F17.2 - Síndrome de dependência da nicotina
 
-**Idade de Início dos Sintomas:** 19 anos
+**Idade de Início dos Sintomas:** 7 anos
 
 ### 3.2 Informações Clínicas sobre o Diagnóstico Principal
 Erro ao obter informações sobre o diagnóstico.
 
 ### 3.3 Medicações Atuais
 
-**Haloperidol**
-- Dosagem: 10mg/dia
-- Frequência: 2x ao dia
-- Início: 20/02/2023
-- Prescritor: Dr. Roberto Silva - Hospital de Custódia
-- Aderência: Administração supervisionada
+**Risperidona**
+- Dosagem: 6mg/dia
+- Frequência: 2x ao dia (manhã e noite)
+- Início: 25/03/2015
+- Prescritor: Dr. Carlos Mendes - CAPS Suzano
+- Aderência: Boa aderência
 
-**Prometazina**
-- Dosagem: 25mg/dia
+**Clonazepam**
+- Dosagem: 2mg/dia
 - Frequência: 1x ao dia (noite)
-- Início: 20/02/2023
-- Prescritor: Dr. Roberto Silva - Hospital de Custódia
-- Aderência: Administração supervisionada
+- Início: 01/12/2018
+- Prescritor: Dr. Carlos Mendes - CAPS Suzano
+- Aderência: Boa aderência
 
 ### 3.4 Informações sobre Medicações
 Erro ao obter informações sobre medicações.
 
 ### 3.5 Histórico de Internações
 
-- **Data:** 15/02/2023
-- **Duração:** 30 dias
-- **Local:** Hospital de Custódia de Franco da Rocha
-- **Motivo:** Internação compulsória pós-episódio violento
-- **Condições de Alta:** Estável, permanência necessária
+- **Data:** 20/03/2015
+- **Duração:** 7 dias
+- **Local:** Hospital das Clínicas de Suzano
+- **Motivo:** Episódio psicótico agudo pós-agressão
+- **Condições de Alta:** Estável com medicação
 
-- **Data:** 01/09/2021
-- **Duração:** 15 dias
-- **Local:** Hospital das Clínicas - Emergência Psiquiátrica
-- **Motivo:** Episódio psicótico agudo com heteroagressividade
-- **Condições de Alta:** Transferido para custódia
+- **Data:** 12/11/2018
+- **Duração:** 5 dias
+- **Local:** CAPS III Suzano
+- **Motivo:** Descompensação psicótica por interrupção da medicação
+- **Condições de Alta:** Estável, retorno ao acompanhamento ambulatorial
 
 ### 3.6 Histórico de Uso de Substâncias
 
 **Álcool:**
-- Status: Histórico de abuso
-- Padrão: Uso compulsivo diário
-- Idade de início: 15 anos
-- Anos de uso: 20 anos
-- Quantidade: 1 garrafa de cachaça por dia
+- Status: Uso ativo
+- Padrão: Finais de semana
+- Idade de início: 17 anos
+- Anos de uso: 25 anos
+- Quantidade: 5 latas de cerveja por sessão
 
-**cocaine:**
-- Status: Histórico de dependência
-- Padrão: Uso em binges
-- Idade de início: 20 anos
-- Anos de uso: 15 anos
+**Cannabis:**
+- Status: Uso diário
+- Padrão: 3 baseados por dia
+- Idade de início: 19 anos
+- Anos de uso: 23 anos
 
 **Tabaco:**
-- Status: Uso ativo
-- Padrão: 2 maços por dia
-- Idade de início: 14 anos
-- Anos de uso: 24 anos
+- Status: Uso diário
+- Padrão: 1 maço por dia
+- Idade de início: 17 anos
+- Anos de uso: 25 anos
 
 ### 3.7 Análise do Impacto do Uso de Substâncias
 Erro ao analisar uso de substâncias.
 
 ### 3.8 Histórico Familiar Psiquiátrico
-- Pai com transtorno bipolar
-- Irmão com dependência de álcool
-- Histórico familiar de comportamento violento
+- Tio paterno com esquizofrenia
+- Avó materna com episódios depressivos
 
 ---
 
 ## 4. HISTÓRIA SOCIAL
 
 ### 4.1 Composição Familiar
-- Irmão: José Lima, 41 anos - Único contato familiar, relação distante
+- Mãe: Maria Silva Santos, 67 anos - Aposentada, cuidadora principal
 
 ### 4.2 Situação Habitacional
-Sem moradia fixa antes da internação
+Mora com a mãe em casa própria
 
 ### 4.3 Situação Financeira
-Sem renda, dependente do sistema público
+Auxílio-doença em tramitação, dependente da mãe
 
 ### 4.4 Rede de Apoio Social
-- Hospital de Custódia (único suporte atual)
-- Irmão (contato mínimo)
+- Mãe (cuidadora principal)
+- CAPS Suzano (suporte profissional)
+- Alguns amigos do bairro
 
 ### 4.5 Histórico Laboral
 
-- **Empregador:** Construção Civil (informal)
-- **Cargo:** Servente
-- **Período:** 2018-2019
-- **Motivo da saída:** Comportamento agressivo
+- **Empregador:** Viação São José
+- **Cargo:** Motorista de ônibus urbano
+- **Período:** 2005-2015
+- **Motivo da saída:** Afastamento por doença mental
+
+- **Empregador:** Transportes Rodoviários Unidos
+- **Cargo:** Motorista de ônibus intermunicipal
+- **Período:** 2001-2005
+- **Motivo da saída:** Mudança de empresa
 
 ### 4.6 Filhos
 
-- **Nome:** Pedro Lima
-- **Idade:** 12 anos
-- **Custódia:** Ex-esposa
-- **Frequência de contato:** Sem contato desde 2019
+- **Nome:** Beatriz Santos Costa
+- **Idade:** 20 anos
+- **Custódia:** Mãe (Ana Paula)
+- **Frequência de contato:** Esporádico
 
 ---
 
 ## 5. AVALIAÇÃO DE RISCO PRELIMINAR
 
 ### 5.1 Níveis de Risco
-- **Risco de Violência:** Muito_Alto
-- **Risco de Suicídio:** Moderado
-- **Risco de Abuso de Substâncias:** Muito_Alto
-- **Risco de Não Aderência ao Tratamento:** Alto
+- **Risco de Violência:** Moderado
+- **Risco de Suicídio:** Baixo
+- **Risco de Abuso de Substâncias:** Alto
+- **Risco de Não Aderência ao Tratamento:** Moderado
 
 ### 5.2 Fatores de Risco Identificados
-- Múltiplos episódios de violência
-- Transtorno de personalidade antissocial
-- Histórico de uso de múltiplas substâncias
-- Isolamento social severo
-- Falta de insight sobre a doença
-- Episódios psicóticos com comando alucinatório
-- Histórico de porte de arma
-- Instabilidade habitacional
+- Histórico de agressão a familiar
+- Uso diário de cannabis
+- Uso regular de álcool
+- Isolamento social
+- Dependência financeira
+- Sintomas psicóticos persistentes (alucinações auditivas e visuais)
 
 ### 5.3 Fatores Protetivos
-- Ambiente controlado (internação)
-- Administração supervisionada de medicação
-- Ausência de acesso a substâncias
-- Monitoramento constante
+- Boa aderência à medicação
+- Suporte familiar (mãe)
+- Acompanhamento regular no CAPS
+- Ausência de tentativas de suicídio
+- Insight parcial sobre a doença
+- Motivação para parar com vícios
 
 ### 5.4 Análise Detalhada dos Fatores de Risco
 Fatores de risco identificados requerem monitoramento cuidadoso. O uso de substâncias 
@@ -267,7 +266,7 @@ A consulta forense deve focar na avaliação da capacidade atual de discerniment
 ---
 
 **Relatório gerado automaticamente pelo Sistema V2RT**  
-**Data:** 24/06/2025 19:04:37  
+**Data:** 22/07/2025 15:46:38  
 **Versão:** 2.0.1
 
 ---

@@ -15,7 +15,14 @@ class ConfigLoader:
     """Configuration loader with validation and security features"""
     
     def __init__(self, config_path: str = "config/config.yaml"):
-        self.config_path = Path(config_path)
+        # Ensure config path is relative to project root, not current working directory
+        if not Path(config_path).is_absolute():
+            # Find project root (directory containing config/)
+            current_file = Path(__file__).resolve()
+            project_root = current_file.parent.parent.parent  # Go up from src/utils/config.py to project root
+            self.config_path = project_root / config_path
+        else:
+            self.config_path = Path(config_path)
         self._config: Optional[Dict[str, Any]] = None
         self._validated_config: Optional[Configuration] = None
         

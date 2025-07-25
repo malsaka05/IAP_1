@@ -35,13 +35,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const checkAuthStatus = async () => {
       try {
         setIsLoading(true);
+        console.log('Checking authentication status...');
         const response = await authAPI.getCurrentUser();
-        setUser(response.user);
-        console.log('User authenticated on startup:', response.user);
+        
+        // Ensure we have a valid user object
+        if (response?.user && typeof response.user === 'object') {
+          setUser(response.user);
+          console.log('User authenticated on startup:', response.user);
+        } else {
+          console.log('Invalid user response, treating as unauthenticated');
+          setUser(null);
+          localStorage.removeItem('isAuthenticated');
+        }
       } catch (error: any) {
         // User is not authenticated
-        console.log('User not authenticated on startup:', error.response?.status);
+        console.log('User not authenticated on startup:', error.response?.status || error.message);
         setUser(null);
+        // Clear any stale localStorage data
+        localStorage.removeItem('isAuthenticated');
       } finally {
         setIsLoading(false);
       }
@@ -112,14 +123,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async (): Promise<void> => {
     try {
+      // Clear local state IMMEDIATELY before API call
+      setUser(null);
+      setIsLoading(true);
+      
       await authAPI.logout();
       console.log('Backend logout successful');
     } catch (error: any) {
-      // Even if backend logout fails, clear local state
-      console.log('Backend logout failed, but clearing local state:', error.response?.status);
+      // Even if backend logout fails, keep local state cleared
+      console.log('Backend logout failed, but keeping local state cleared:', error.response?.status);
     } finally {
+      // Ensure state is cleared
       setUser(null);
+      setIsLoading(false);
       localStorage.removeItem('isAuthenticated');
+      
       toast({
         title: "Logout realizado",
         description: "Até logo!",

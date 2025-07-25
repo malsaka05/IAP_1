@@ -310,7 +310,7 @@ async def generate_preconsultation_report(patient_file: str, output_file: Option
         if not output_file:
             from datetime import datetime
             safe_name = patient_record.demographics.full_name.lower().replace(' ', '_').replace('.', '')
-            output_file = f"data/reports/pre_consulta_{safe_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+            output_file = f"data/reports/pre_consulta_{safe_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
         
         Path(output_file).parent.mkdir(parents=True, exist_ok=True)
         with open(output_file, 'w', encoding='utf-8') as f:
@@ -344,10 +344,10 @@ async def create_example_patients(profiles: List[str], count: int):
         patients_created = 0
         
         if 'all' in profiles or 'eduardo' in profiles:
-            # Create Eduardo's record
-            eduardo_record = generator.create_eduardo_patient_record()
-            await save_patient_and_report(generator, eduardo_record, "Eduardo (Moderate Risk)")
-            patients_created += 1
+            # Eduardo data should come from actual patient record JSON files
+            logger.warning("Eduardo patient data should be loaded from patient record files, not hardcoded functions")
+            # Skip creating hardcoded Eduardo record - use real patient files instead
+            pass
         
         if 'all' in profiles or 'high_risk' in profiles:
             # Create high-risk patient
@@ -386,7 +386,7 @@ async def save_patient_and_report(generator, patient_record, description):
     
     # Save report
     reports_dir = Path("./data/reports")
-    report_path = reports_dir / f"pre_consulta_{safe_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+    report_path = reports_dir / f"pre_consulta_{safe_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write(report)
     
@@ -421,9 +421,11 @@ async def create_patient_from_transcript(transcript_file: str, patient_name: Opt
         # Extract patient information (this would need to be implemented based on your transcript format)
         print("⚡ Extracting patient information...")
         
-        # For now, create Eduardo's record as a placeholder
-        # In a real implementation, you'd parse the transcript to extract patient details
-        patient_record = generator.create_eduardo_patient_record()
+        # Patient record should come from JSON files, not hardcoded functions
+        raise NotImplementedError(
+            "This function needs to load patient records from JSON files. "
+            "Hardcoded patient data has been removed to prevent contamination."
+        )
         
         if patient_name:
             patient_record.demographics.full_name = patient_name
@@ -567,7 +569,7 @@ async def integrate_transcript_with_rag(transcript_file: str, working_dir: Optio
         # Extract medical terms
         medical_terms = 0
         medical_keywords = ['esquizofrenia', 'psicose', 'alucinação', 'delírio', 'paranoia', 
-                           'depressão', 'ansiedade', 'transtorno', 'medicamento', 'risperidona']
+                           'depressão', 'ansiedade', 'transtorno', 'medicamento']  # Removed specific drug names
         for keyword in medical_keywords:
             if keyword.lower() in transcript_content.lower():
                 medical_terms += 1
@@ -679,6 +681,12 @@ async def complete_workflow(transcript_dir: str,
         pre_consultation_generator = PreConsultationReportGenerator()
         await pre_consultation_generator.initialize()
         
+        # Load patient record from JSON file instead of hardcoded data
+        raise NotImplementedError(
+            "This workflow needs to load patient records from JSON files. "
+            "Hardcoded Eduardo data has been removed to prevent contamination."
+        )
+        
         eduardo_record = pre_consultation_generator.create_eduardo_patient_record()
         eduardo_record.patient_id = patient_id
         
@@ -691,7 +699,7 @@ async def complete_workflow(transcript_dir: str,
         print("\n📄 Step 2: Generating pre-consultation report...")
         pre_consultation_report = await pre_consultation_generator.generate_pre_consultation_report(eduardo_record)
         
-        pre_report_file = Path(output_directory) / f"pre_consultation_{patient_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+        pre_report_file = Path(output_directory) / f"pre_consultation_{patient_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
         with open(pre_report_file, 'w', encoding='utf-8') as f:
             f.write(pre_consultation_report)
         print(f"✅ Pre-consultation report saved: {pre_report_file}")
@@ -734,7 +742,7 @@ async def complete_workflow(transcript_dir: str,
             eduardo_record, consultation_transcript
         )
         
-        # Save final report
+        # Save report
         final_file_paths = final_generator.save_final_report(final_report, output_directory)
         
         print("\n🎉 Complete workflow finished successfully!")
@@ -1120,15 +1128,12 @@ async def run_comprehensive_test(args, patient_id_override: Optional[str] = None
         
         # Create patients with different risk profiles
         patients_created = []
-        risk_profiles = ['eduardo', 'high_risk', 'low_risk']
+        risk_profiles = ['high_risk', 'low_risk']  # Eduardo removed - use patient JSON files instead
         
         for i in range(args.patient_count):
             profile = risk_profiles[i % len(risk_profiles)]
             
-            if profile == 'eduardo':
-                patient_record = pre_consultation_generator.create_eduardo_patient_record()
-                patient_name = "Eduardo Silva Santos"
-            elif profile == 'high_risk':
+            if profile == 'high_risk':
                 from create_example_patients import create_high_risk_patient
                 patient_record = create_high_risk_patient()
                 patient_name = "Carlos Roberto Lima"
@@ -1255,7 +1260,7 @@ async def run_comprehensive_test(args, patient_id_override: Optional[str] = None
 """
             
             # Save enhanced report
-            report_file = output_dir / f"pre_consulta_{patient_record.patient_id}.md"
+            report_file = output_dir / f"pre_consulta_{patient_record.patient_id}.html"
             with open(report_file, 'w', encoding='utf-8') as f:
                 f.write(enhanced_report)
             

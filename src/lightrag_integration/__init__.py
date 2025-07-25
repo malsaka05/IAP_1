@@ -1,10 +1,17 @@
+# LightRAG Integration Components
 """
-LightRAG Integration module for Forensic Psychiatry RAG System
-Integrates the advanced LightRAG framework with our Brazilian Portuguese medical/legal system
+This module provides integration components for LightRAG functionality
+including medical knowledge processing and forensic RAG pipelines.
 """
 
-from .lightrag_manager import LightRAGManager
-from .lightrag_adapter import LightRAGAdapter
+# from .lightrag_adapter import LightRAGAdapter  # Temporarily disabled
+from .lightrag_manager import create_lightrag_manager
+from .medical_knowledge_pipeline import MedicalKnowledgePipeline
 from .forensic_rag_pipeline import ForensicRAGPipeline
 
-__all__ = ["LightRAGManager", "LightRAGAdapter", "ForensicRAGPipeline"] 
+__all__ = [
+    # 'LightRAGAdapter',  # Temporarily disabled
+    'create_lightrag_manager',
+    'MedicalKnowledgePipeline', 
+    'ForensicRAGPipeline'
+] 

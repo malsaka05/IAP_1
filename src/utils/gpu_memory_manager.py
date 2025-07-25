@@ -238,66 +238,56 @@ class GPUMemoryManager:
         
         return decorator
     
-    def clear_ollama_vram_cache(self) -> Dict[str, Any]:
-        """Clear Ollama's VRAM cache to free up GPU memory"""
+    async def clear_ollama_vram_cache(self) -> Dict[str, Any]:
+        """Clear Ollama VRAM cache by unloading all models"""
+        logger.info("🧹 Clearing Ollama VRAM cache...")
+        
         result = {
-            "ollama_cache_cleared": False,
-            "memory_freed": 0.0,
+            "models_unloaded": 0,
+            "success": False,
             "error": None
         }
         
         try:
+            import asyncio
             import requests
-            import subprocess
             
-            logger.info("🧹 Clearing Ollama VRAM cache...")
-            
-            # Method 1: Try to unload all models via Ollama API
-            try:
-                # Get list of loaded models
-                response = requests.get("http://localhost:11434/api/ps", timeout=5)
-                if response.status_code == 200:
-                    models = response.json().get("models", [])
+            def make_unload_request():
+                # List available models first
+                models_response = requests.get("http://localhost:11434/api/tags", timeout=10)
+                
+                if models_response.status_code == 200:
+                    models_data = models_response.json()
+                    models = models_data.get('models', [])
                     
+                    # Unload each model
                     for model in models:
-                        model_name = model.get("name", "")
+                        model_name = model.get('name', '')
                         if model_name:
-                            # Unload each model
                             unload_response = requests.post(
                                 "http://localhost:11434/api/generate",
                                 json={
                                     "model": model_name,
-                                    "keep_alive": 0  # Unload immediately
+                                    "keep_alive": "0s",
+                                    "stream": False
                                 },
-                                timeout=10
+                                timeout=5
                             )
-                            logger.info(f"Unloaded Ollama model: {model_name}")
-                    
-                    result["ollama_cache_cleared"] = True
-                    logger.info("✅ Ollama models unloaded successfully")
+                            if unload_response.status_code == 200:
+                                result["models_unloaded"] += 1
                 
-            except requests.exceptions.RequestException:
-                logger.warning("Ollama API not available for model unloading")
+                return True
+                
+            # Run the blocking request in a thread pool
+            loop = asyncio.get_event_loop()
+            await loop.run_in_executor(None, make_unload_request)
             
-            # Method 2: Try to restart Ollama service (Windows)
-            try:
-                if not result["ollama_cache_cleared"]:
-                    logger.info("Attempting to restart Ollama service...")
-                    subprocess.run(["taskkill", "/F", "/IM", "ollama.exe"], 
-                                 capture_output=True, timeout=10)
-                    time.sleep(2)
-                    subprocess.Popen(["ollama", "serve"], 
-                                   creationflags=subprocess.CREATE_NO_WINDOW)
-                    time.sleep(3)
-                    result["ollama_cache_cleared"] = True
-                    logger.info("✅ Ollama service restarted")
-                    
-            except Exception as restart_e:
-                logger.warning(f"Could not restart Ollama service: {restart_e}")
+            logger.info(f"✅ Ollama models unloaded successfully")
+            result["success"] = True
             
         except Exception as e:
+            logger.error(f"Error clearing Ollama VRAM cache: {e}")
             result["error"] = str(e)
-            logger.error(f"Failed to clear Ollama VRAM cache: {e}")
         
         return result
     
@@ -374,7 +364,7 @@ class GPUMemoryManager:
         
         return result
     
-    def comprehensive_vram_cleanup(self) -> Dict[str, Any]:
+    async def comprehensive_vram_cleanup(self) -> Dict[str, Any]:
         """Perform comprehensive VRAM cleanup for maximum memory availability"""
         logger.info("🚀 Starting comprehensive VRAM cleanup...")
         
@@ -391,7 +381,7 @@ class GPUMemoryManager:
                        f"({initial_memory.get('memory_allocated', 0):.2f}GB / {initial_memory['memory_total']:.2f}GB)")
             
             # Step 2: Clear Ollama VRAM cache
-            ollama_result = self.clear_ollama_vram_cache()
+            ollama_result = await self.clear_ollama_vram_cache()
             cleanup_results["cleanup_steps"].append(("ollama", ollama_result))
             
             # Step 3: Clear PyTorch cache
@@ -475,6 +465,254 @@ class GPUMemoryManager:
             logger.error(f"GPU optimization failed: {e}")
         
         return optimization_results
+
+    async def sequential_embedding_operation(self, operation_func, *args, **kwargs):
+        """
+        Execute an embedding operation with sequential model management.
+        Ensures only embedding models are loaded during the operation.
+        """
+        logger.info("🔄 Starting sequential embedding operation...")
+        
+        try:
+            # Clear GPU memory before loading embedding model
+            await self.comprehensive_vram_cleanup()
+            
+            # Load embedding model into VRAM
+            await self._load_embedding_model()
+            
+            # Execute the embedding operation
+            if asyncio.iscoroutinefunction(operation_func):
+                result = await operation_func(*args, **kwargs)
+            else:
+                result = operation_func(*args, **kwargs)
+            
+            return result
+            
+        finally:
+            # Always unload embedding model after operation
+            await self._unload_embedding_model()
+            await self.comprehensive_vram_cleanup()
+            logger.info("✅ Sequential embedding operation completed")
+
+    async def sequential_llm_operation(self, operation_func, *args, **kwargs):
+        """
+        Execute an LLM operation with sequential model management.
+        Ensures only LLM models are loaded during the operation.
+        """
+        logger.info("🔄 Starting sequential LLM operation...")
+        
+        try:
+            # Clear GPU memory before loading LLM
+            await self.comprehensive_vram_cleanup()
+            
+            # Load LLM into VRAM
+            await self._load_llm_model()
+            
+            # Execute the LLM operation
+            if asyncio.iscoroutinefunction(operation_func):
+                result = await operation_func(*args, **kwargs)
+            else:
+                result = operation_func(*args, **kwargs)
+            
+            return result
+            
+        finally:
+            # Always unload LLM after operation
+            await self._unload_llm_model()
+            await self.comprehensive_vram_cleanup()
+            logger.info("✅ Sequential LLM operation completed")
+
+    async def _load_embedding_model(self):
+        """Load embedding model into VRAM"""
+        try:
+            import asyncio
+            import requests
+            
+            def make_request():
+                # First ensure model is available
+                pull_response = requests.post(
+                    "http://localhost:11434/api/pull",
+                    json={"name": "nomic-embed-text"},
+                    timeout=30
+                )
+                
+                if pull_response.status_code == 200:
+                    logger.info("📥 Embedding model pulled successfully")
+                
+                # Load model into VRAM with a small embedding request
+                embed_response = requests.post(
+                    "http://localhost:11434/api/embed",
+                    json={
+                        "model": "nomic-embed-text",
+                        "input": "test embedding load"
+                    },
+                    timeout=30
+                )
+                
+                if embed_response.status_code == 200:
+                    logger.info("✅ Embedding model loaded into VRAM")
+                else:
+                    logger.warning(f"Failed to load embedding model: {embed_response.status_code}")
+                    
+                return embed_response.status_code == 200
+                
+            # Run the blocking request in a thread pool
+            loop = asyncio.get_event_loop()
+            success = await loop.run_in_executor(None, make_request)
+            
+            if not success:
+                raise Exception("Failed to load embedding model")
+                
+        except Exception as e:
+            logger.error(f"Error loading embedding model: {e}")
+            raise
+
+    async def _unload_embedding_model(self):
+        """Unload embedding model from VRAM"""
+        try:
+            import asyncio
+            import requests
+            
+            def make_request():
+                return requests.post(
+                    "http://localhost:11434/api/embed",
+                    json={
+                        "model": "nomic-embed-text",
+                        "input": "unload",
+                        "keep_alive": "0s"
+                    },
+                    timeout=10
+                )
+                
+            # Run the blocking request in a thread pool
+            loop = asyncio.get_event_loop()
+            await loop.run_in_executor(None, make_request)
+            
+            logger.info("🗑️ Embedding model unloaded from VRAM")
+            
+        except Exception as e:
+            logger.error(f"Error unloading embedding model: {e}")
+
+    async def _load_llm_model(self):
+        """Load LLM model into VRAM with persistent keep-alive for batched inference"""
+        try:
+            import asyncio
+            import requests
+            
+            def make_request():
+                # First ensure model is available
+                pull_response = requests.post(
+                    "http://localhost:11434/api/pull",
+                    json={"name": "gemma3:27b"},
+                    timeout=60
+                )
+                
+                if pull_response.status_code == 200:
+                    logger.info("📥 LLM model pulled successfully")
+                
+                # Load model into VRAM with persistent keep-alive for batched processing
+                gen_response = requests.post(
+                    "http://localhost:11434/api/generate",
+                    json={
+                        "model": "gemma3:27b",
+                        "prompt": "Hello",
+                        "stream": False,
+                        "keep_alive": "10m"  # Keep model loaded for 10 minutes for batched processing
+                    },
+                    timeout=60
+                )
+                
+                if gen_response.status_code == 200:
+                    logger.info("✅ LLM model loaded into VRAM with persistent keep-alive")
+                else:
+                    logger.warning(f"Failed to load LLM model: {gen_response.status_code}")
+                    
+                return gen_response.status_code == 200
+                
+            # Run the blocking request in a thread pool
+            loop = asyncio.get_event_loop()
+            success = await loop.run_in_executor(None, make_request)
+            
+            if not success:
+                raise Exception("Failed to load LLM model")
+                
+        except Exception as e:
+            logger.error(f"Error loading LLM model: {e}")
+            raise
+
+    async def _unload_llm_model(self):
+        """Unload LLM model from VRAM"""
+        try:
+            import asyncio
+            import requests
+            
+            def make_request():
+                return requests.post(
+                    "http://localhost:11434/api/generate",
+                    json={
+                        "model": "gemma3:27b",
+                        "prompt": "unload",
+                        "keep_alive": "0s",
+                        "stream": False
+                    },
+                    timeout=10
+                )
+                
+            # Run the blocking request in a thread pool
+            loop = asyncio.get_event_loop()
+            await loop.run_in_executor(None, make_request)
+            
+            logger.info("🗑️ LLM model unloaded from VRAM")
+            
+        except Exception as e:
+            logger.error(f"Error unloading LLM model: {e}")
+
+    async def configure_ollama_for_gpu_acceleration(self):
+        """Configure Ollama for optimal GPU acceleration with persistent model loading"""
+        try:
+            import asyncio
+            import requests
+            import os
+            
+            def configure_ollama():
+                # Set optimal Ollama environment variables for GPU acceleration
+                optimal_config = {
+                    "OLLAMA_NUM_PARALLEL": "1",  # Sequential processing for memory efficiency
+                    "OLLAMA_MAX_LOADED_MODELS": "1",  # One model at a time for maximum GPU usage
+                    "OLLAMA_MAX_QUEUE": "4",  # Small queue for batching
+                    "OLLAMA_GPU_OVERHEAD": "0.1",  # Minimal GPU overhead
+                    "OLLAMA_FLASH_ATTENTION": "1",  # Enable flash attention if available
+                    "CUDA_VISIBLE_DEVICES": "0",  # Use primary GPU only
+                }
+                
+                for key, value in optimal_config.items():
+                    os.environ[key] = value
+                    logger.info(f"🔧 Ollama GPU Config: {key}={value}")
+                
+                # Test Ollama connectivity
+                try:
+                    response = requests.get("http://localhost:11434/api/tags", timeout=5)
+                    if response.status_code == 200:
+                        logger.info("✅ Ollama GPU acceleration configured successfully")
+                        return True
+                    else:
+                        logger.warning(f"Ollama connectivity test failed: {response.status_code}")
+                        return False
+                except Exception as e:
+                    logger.error(f"Ollama connectivity test failed: {e}")
+                    return False
+            
+            loop = asyncio.get_event_loop()
+            success = await loop.run_in_executor(None, configure_ollama)
+            
+            if not success:
+                raise RuntimeError("Failed to configure Ollama for GPU acceleration")
+                
+            logger.info("🚀 Ollama GPU acceleration configuration complete")
+            
+        except Exception as e:
+            logger.error(f"Error configuring Ollama GPU acceleration: {e}")
+            raise
 
 
 # Global GPU memory manager instance

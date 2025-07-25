@@ -124,8 +124,7 @@ class TranscriptionLightRAGAdapter:
             'vozes', 'vulto', 'perseguição', 'observado',
             
             # Medications
-            'risperidona', 'haloperidol', 'clozapina', 'olanzapina',
-            'antipsicótico', 'remédio', 'medicamento', 'dose', 'comprimido', 'injeção',
+            'antipsicótico', 'neuroléptico', 'estabilizador', 'mood', 'remédio', 'medicamento', 'dose', 'comprimido', 'injeção',
             
             # Substances
             'álcool', 'bebida', 'cigarro', 'maconha', 'droga', 'vício',
